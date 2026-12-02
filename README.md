@@ -1,95 +1,199 @@
 # FairSift
 
-**Hệ thống sàng lọc CV hỗ trợ nhà tuyển dụng có tích hợp AI — AI suggests, people decide.**
+**AI-assisted CV screening for recruiters. AI suggests, people decide.**
 
-FairSift đọc CV (PDF, Word, ảnh chụp, bản scan), trích kỹ năng, kinh nghiệm, học vấn, ngoại ngữ, rồi chấm điểm và xếp
-hạng hồ sơ theo tiêu chí do nhà tuyển dụng đặt. AI chỉ **đề xuất** điểm và thứ hạng, kèm giải thích; hệ thống không tự
-loại ứng viên nào, mọi quyết định do người. Mọi mô hình chạy ngay trên máy chủ, không gửi CV ra dịch vụ AI bên ngoài.
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.143-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18%20%2B%20pgvector-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-## Điểm chính
+FairSift reads CVs in any common format (PDF, Word, phone photos, scans), extracts skills, experience, education and
+languages, then scores and ranks each application against criteria the recruiter defines. Every score comes with a
+plain-language explanation. The system never rejects a candidate on its own: AI only proposes a score and a rank, and
+every decision is made by a person. All models run on the server itself, so no CV is ever sent to an external AI service.
 
-- **Phân quyền ở tận cơ sở dữ liệu:** role PostgreSQL theo vai trò, `GRANT` theo cột, Row Level Security, trigger chặn
-  chuyển trạng thái sai. Phần chấm điểm không đọc được họ tên, tuổi, giới tính. 37 phép thử phân quyền.
-- **Giải thích được từng điểm số:** công thức trọng số do chuyên viên đặt là cột chính; mô hình học xếp hạng LightGBM
-  (`lambdarank`) chạy song song làm gợi ý và chỉ được thay công thức khi qua cổng đo độ chính xác **và** thiên lệch.
-- **AI chạy tại chỗ:** PDFium đọc PDF, Tesseract OCR tiếng Việt, embedding `multilingual-e5-base`, trích xuất bằng danh mục
-  564 kỹ năng + biểu thức chính quy.
-- **Trọn vòng tuyển dụng:** đăng tin đa kênh (link riêng từng kênh, mã QR), ứng tuyển nhanh, nhập CV hàng loạt, nhận CV
-  từ hộp thư (IMAP), lịch phỏng vấn kèm tệp `.ics`, phiếu đánh giá, quyết định tuyển dụng, báo cáo xuất Excel.
-- **Bảo vệ dữ liệu cá nhân** theo Luật Bảo vệ dữ liệu cá nhân 2025: hạn lưu hồ sơ, ẩn danh tự động, ứng viên tự xoá dữ liệu,
-  nhật ký mỗi lần xem CV gốc.
+![Ranking screen: formula score, model suggestion, matched and missing skills, explanation panel](assets/giao_dien/04-xep-hang.png)
 
-## Kiến trúc
+## Design principles
 
-```
-Trình duyệt ──HTTPS──▶ web (Caddy) ── giao diện React đã build
-                         │ /api/*
-                         ▼
-  api (FastAPI) ── SET LOCAL ROLE <vai trò> ──▶ PostgreSQL 18 + pgvector
-  worker AI    ── SET LOCAL ROLE dis_dich_vu_ai ─▶   (RLS, trigger, hàng đợi việc, hàng đợi thư)
-  gui_thu      ── SET LOCAL ROLE dis_gui_thu ───▶
-     │ SMTP
-     ▼
-  hộp thư (Mailpit khi chạy thử)
-```
+- **Human in the loop.** AI ranks; people shortlist, interview and decide. Rejections after an interview require a
+  documented decision by the hiring manager, enforced by the database.
+- **Explainable by construction.** Extraction is rule-based and traceable; scoring is a weighted formula the recruiter
+  controls, with a learning-to-rank model shown alongside as a second opinion and broken down into per-feature
+  contributions.
+- **Private by design.** Models run locally. The scoring service cannot read names, ages, genders or photos, and that
+  restriction lives in PostgreSQL permissions rather than in application code.
 
-Hàng đợi việc và hàng đợi thư nằm ngay trong PostgreSQL (`FOR UPDATE SKIP LOCKED`), không cần Redis hay RabbitMQ.
+## Features
 
-## Công nghệ
-
-| Tầng | Công nghệ |
+| Who | What they can do |
 |---|---|
-| Giao diện | React 19, TypeScript 7, Vite 8, React Router 7, TanStack Query 5 |
-| Backend | Python 3.14, FastAPI, Pydantic 2, SQLAlchemy Core, psycopg 3, Alembic |
-| Cơ sở dữ liệu | PostgreSQL 18, pgvector 0.8, RLS |
-| AI | pypdfium2, Tesseract 5, sentence-transformers (`multilingual-e5-base`), LightGBM |
-| Triển khai | Docker Compose (7 dịch vụ), Caddy (HTTPS tự động), systemd |
-| Kiểm thử | pytest, Vitest, Playwright, kịch bản SQL |
+| Recruiter | Create job postings with structured criteria (required / preferred skills, years of experience, education, languages) and weights; publish to several channels with per-channel links and QR codes; review the ranked list with explanations; bulk-import CVs from a ZIP or a recruiting mailbox (IMAP); flag wrong results; schedule interviews with calendar invites (`.ics`); export reports to Excel |
+| Hiring manager | Approve or reject postings; write interview evaluations; make hiring decisions (hire, reject, or keep on a reserve list) with a recorded reason |
+| Candidate | Browse jobs without an account; apply in one step; review and correct what the system read from their CV before submitting; confirm or reschedule interviews; delete their own data |
+| Administrator | Invite staff and assign department-scoped roles; curate the skill catalogue (564 skills, 782 synonyms); tune system parameters such as data retention; single sign-on with Google or Microsoft Entra for staff |
 
-Giải thích từng công nghệ (vì sao chọn, phương án thay thế, điểm mạnh / yếu): [`docs/tech-stack.md`](docs/tech-stack.md).
+Candidates never see scores or ranks on any screen.
 
-## Chạy thử
+## How the AI works
+
+```mermaid
+flowchart LR
+    A[CV uploaded] -->|queued, reply sent at once| B[Read text<br/>PDFium / python-docx<br/>Tesseract OCR for images]
+    B --> C[Extract<br/>skill dictionary + regex<br/>confidence per field]
+    C -->|low confidence| M[Manual review queue<br/>never auto-rejected]
+    C --> D[Embed<br/>multilingual-e5-base<br/>768-d, pgvector]
+    D --> E[21 features<br/>via anonymised view]
+    E --> F[Formula score<br/>primary column]
+    E --> G[LightGBM lambdarank<br/>suggestion column]
+    F & G --> H[Explanation<br/>per-component, per-skill]
+    H --> I[Recruiter decides]
+```
+
+- **Reading.** PDF text is extracted with PDFium (pypdf was dropped because it splits Vietnamese diacritics and made every
+  browser-exported CV look empty). Images and scans go through Tesseract 5 with the Vietnamese language pack.
+- **Extraction.** Sections are split by headings, then matched against a curated catalogue of 564 skills and 782
+  synonyms, with regular expressions for dates (`Jan 2020`, `06/2021`, `T6.2021`, `Present`), degrees and certificates.
+  Fields below 0.75 confidence send the application to a manual review queue instead of guessing.
+- **Semantic matching.** `multilingual-e5-base` embeddings match skills across wording and language
+  ("quản trị CSDL" ≈ "database administration") with a data-driven cosine threshold.
+- **Scoring.** The formula score (default weights: skills 40, experience 30, education 20, languages 10) is the primary
+  column. A LightGBM `lambdarank` model trained offline is shown next to it. Features that correlate with age, such as raw
+  years of experience, are deliberately left out.
+- **Promotion gate.** The model may replace the formula only if it beats it on NDCG@20 on a held-out set of real CVs, is
+  no more than 5 percentage points worse than the formula on the top-20 selection gap between age and gender groups
+  (upper bound of a 95% bootstrap CI, compared within the same experience band), and ranks 1,000 candidates in under
+  2 seconds. The current model improves NDCG@20 by +0.117 but does
+  not yet pass the age-bias and English-CV checks, so the formula stays primary. That is the gate working as intended.
+- **Training data.** Large language models were used **offline only**, mostly Qwen run locally through Ollama, to build
+  synthetic CVs and relevance labels. No LLM or external AI API is called while the system runs.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    U[Browser] -->|HTTPS| W[web: Caddy<br/>React build + reverse proxy]
+    W -->|/api| API[api: FastAPI]
+    API -->|SET LOCAL ROLE per request| DB[(PostgreSQL 18 + pgvector<br/>roles, column GRANTs, RLS,<br/>triggers, job + mail queues)]
+    WK[worker: OCR, embeddings, LightGBM] -->|role dis_dich_vu_ai| DB
+    MAIL[gui_thu: mail sender] -->|role dis_gui_thu| DB
+    MAIL -->|SMTP| SMTP[(Mail server)]
+    WK -.->|IMAP, optional| IMAP[(Recruiting mailbox)]
+```
+
+- **Seven Compose services:** `db`, `trien_khai` (one-shot install / migration job), `api`, `worker`, `gui_thu`, `web`,
+  and `mailpit` for local testing. The `api` image ships without PyTorch; the heavy models live in `worker`.
+- **Queues in PostgreSQL.** Jobs and outgoing mail are rows claimed with `FOR UPDATE SKIP LOCKED`, written in the same
+  transaction as the event that caused them. No Redis or RabbitMQ to run, secure or back up. Scale the AI side with
+  `docker compose up -d --scale worker=N`.
+- **One connection path.** Every request opens a transaction through a single helper that sets the database role and the
+  user identity with `SET LOCAL`, so they expire with the transaction and are compatible with PgBouncer in transaction
+  mode.
+
+## Security model
+
+- **Database-enforced permissions.** One PostgreSQL role per actor, column-level `GRANT`s, Row Level Security scoped to the
+  signed-in user and their departments, and triggers that enforce the application state machine. Unauthenticated visitors
+  have no table privileges at all, only two read-only views.
+- **37 permission tests** (`db/tests/kiem_thu_rls.sql`) exercise every boundary by acting as each role.
+- **Authentication.** Argon2id password hashes (legacy bcrypt still verified), 15-minute JWT access tokens kept in memory,
+  refresh tokens in `httpOnly`, `SameSite=Strict` cookies and stored only as hashes so they can be revoked. Staff can sign
+  in with OpenID Connect (authorization code + PKCE).
+- **Data protection** (Vietnam's Personal Data Protection Law 2025): retention limits with automatic anonymisation,
+  self-service data deletion, an audit log entry every time someone opens an original CV.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript 7, Vite 8, React Router 7, TanStack Query 5 |
+| Backend | Python 3.14, FastAPI, Pydantic 2, SQLAlchemy Core, psycopg 3, Alembic (19 migrations) |
+| Database | PostgreSQL 18, pgvector 0.8 (HNSW), Row Level Security, `citext`, `unaccent` |
+| AI | pypdfium2, Tesseract 5, sentence-transformers (`multilingual-e5-base`), LightGBM 4.7 |
+| Delivery | Docker Compose, Caddy (automatic HTTPS), systemd |
+| Testing | pytest, Vitest, Playwright, SQL permission tests |
+
+Why each technology was chosen, the alternatives considered, and their trade-offs: [`docs/tech-stack.md`](docs/tech-stack.md)
+(Vietnamese).
+
+## Getting started
+
+Requirements: Docker with Compose v2.
 
 ```bash
-cp .env.example .env              # đặt mật khẩu các role, khoá JWT, SMTP
-docker compose up -d --build      # db → trien_khai (dựng / nâng database) → api, worker, gui_thu, web
-tools/trinh_dien/chay.sh          # (tuỳ chọn) nạp 10 tin tuyển dụng và 37 ứng viên hư cấu qua API
+cp .env.example .env          # set the role passwords and the JWT key
+# For a local trial, also set in .env:
+#   COMPOSE_PROFILES=mailpit  SMTP_HOST=mailpit  SMTP_PORT=1025  SMTP_BAO_MAT=khong
+docker compose up -d --build  # db → trien_khai (install / migrate) → api, worker, gui_thu, web
+tools/trinh_dien/chay.sh      # optional: load 10 job postings and 37 fictional candidates through the API
 ```
 
-Giao diện ở http://localhost:18080, hộp thư giả Mailpit ở http://localhost:18025 (profile `mailpit`). Tài khoản thử và các
-kịch bản dùng thử: [`docs/huong-dan-su-dung.md`](docs/huong-dan-su-dung.md). Cài trên máy chủ, nâng cấp, sao lưu:
-[`docs/huong-dan-trien-khai.md`](docs/huong-dan-trien-khai.md).
+Open http://localhost (port set by `CONG_WEB_HTTP`). With the Mailpit profile, every email the system sends lands in
+http://127.0.0.1:8025 and nothing leaves the machine.
 
-## Cấu trúc
+The demo dataset uses the password `MatKhau@123` for all accounts:
+
+| Role | Account |
+|---|---|
+| Recruiter | `cvtuyendung@congty.vn` |
+| Hiring manager (IT) | `truongbp.cntt@congty.vn` |
+| Administrator | `quantri@congty.vn` |
+| Candidate with a pending interview | `duc.tranminh@email.vn` |
+
+A guided walkthrough of eleven scenarios is in [`docs/huong-dan-su-dung.md`](docs/huong-dan-su-dung.md); server
+installation, upgrades and encrypted backups in [`docs/huong-dan-trien-khai.md`](docs/huong-dan-trien-khai.md).
+
+## Running the tests
+
+```bash
+psql -v ON_ERROR_STOP=1 -d sang_loc_cv -f db/tests/kiem_thu_rls.sql   # permission boundaries
+cd backend && python -m pytest -q                                      # API, worker, state machines (uses a separate test database)
+cd frontend && npm run kiem-kieu && npm test                           # type check + unit tests
+frontend/e2e/chay.sh                                                   # end-to-end in a real browser, against the Docker stack
+```
+
+## Project structure
 
 ```
-db/            models (bảng, ràng buộc), ddl (role, hàm, trigger, view, GRANT, RLS), alembic (19 migration), tests
-backend/       sang_loc/ (api, worker AI, gửi thư), mo_hinh/ (gói mô hình xếp hạng), tests/
-frontend/      giao diện React + TypeScript, e2e/ (kịch bản đầu-cuối bằng Playwright)
-deploy/        Dockerfile nhiều target, Caddyfile, triển khai, sao lưu / khôi phục, systemd
-tools/         sinh sơ đồ / SQL / tài liệu, pipeline dữ liệu huấn luyện (du_lieu_local/), dữ liệu trình diễn (trinh_dien/)
-diagrams/      tệp draw.io của mọi sơ đồ (sinh từ tools/build_diagrams.py)
-assets/        ảnh sơ đồ và ảnh giao diện
-docs/          tổng quan, tech stack, hướng dẫn, kế hoạch, rà soát nghiệp vụ
+db/          schema as code: models/ (tables, constraints), ddl/ (roles, functions, triggers, views, GRANTs, RLS),
+             alembic/ (migrations), tests/ (permission tests)
+backend/     sang_loc/ (API, AI worker, mail sender), mo_hinh/ (ranking model package), tests/
+frontend/    React + TypeScript app, e2e/ (Playwright scenario)
+deploy/      multi-target Dockerfile, Caddyfile, install / migrate job, backup and restore, systemd units
+tools/       generators for diagrams, SQL and documents; offline training pipeline (du_lieu_local/);
+             fictional demo dataset (trinh_dien/)
+diagrams/    draw.io source of every design diagram (generated by tools/build_diagrams.py)
+assets/      exported diagrams and UI screenshots
+docs/        overview, tech stack, user and deployment guides, business-process review (Vietnamese)
 ```
 
-## Tài liệu
+## Documentation
 
-- [`docs/tong-quan-du-an.md`](docs/tong-quan-du-an.md): kiến trúc, cơ sở dữ liệu, bảo mật, phần AI, huấn luyện, kiểm thử,
-  hạn chế.
-- [`docs/tech-stack.md`](docs/tech-stack.md): từng công nghệ và lý do chọn.
-- [`docs/Ra_soat_nghiep_vu.md`](docs/Ra_soat_nghiep_vu.md): đối chiếu nghiệp vụ với quy trình tuyển dụng thực tế và luật
-  hiện hành.
-- [`db/README.md`](db/README.md), [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md).
+The project documentation is written in Vietnamese:
 
-## Dữ liệu
+- [`docs/tong-quan-du-an.md`](docs/tong-quan-du-an.md): full overview of architecture, database, security, AI, training
+  results, testing and known limitations
+- [`docs/tech-stack.md`](docs/tech-stack.md): every technology, why it was chosen, alternatives and trade-offs
+- [`docs/Ra_soat_nghiep_vu.md`](docs/Ra_soat_nghiep_vu.md): review of the business process against real-world recruiting
+  practice and current Vietnamese law
+- [`db/README.md`](db/README.md), [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md)
 
-Kho **không** chứa CV thật của người thật. Bộ CV trong `tools/trinh_dien/` và mọi tên người, công ty, số điện thoại trong
-dữ liệu thử đều hư cấu. Mô hình được huấn luyện ngoại tuyến trên CV tổng hợp và CV thật đã che danh tính; dữ liệu đó không
-rời máy của tác giả.
+## Data and privacy
 
-## Tác giả
+This repository contains **no real CVs**. Every person, company and phone number in the demo and test data is fictional.
+The ranking model was trained offline on synthetic CVs and on real CVs that were anonymised in memory before anything was
+written to disk. The original CV files never left the author's machine; only anonymised text was used for labelling.
 
-**Trần Đăng Khôi** ([@panno1vn](https://github.com/panno1vn)): phân tích, thiết kế, cơ sở dữ liệu, backend, phần AI,
-giao diện và triển khai. Dự án thực hiện trong môn Phân tích và Thiết kế Hệ thống Thông tin, Học viện Công nghệ Bưu chính
-Viễn thông.
+## Known limitations
+
+- The learned ranking model has not passed its own fairness gate, so the weighted formula remains the primary score.
+- Rule-based extraction can misread unusual CV layouts and does not yet recognise job titles or employer names;
+  low-confidence results are routed to a person instead.
+- The system has not yet been used by a real recruiting team, and runs as a single-server deployment.
+
+## Author
+
+**Trần Đăng Khôi** ([@panno1vn](https://github.com/panno1vn)): analysis, system design, database, backend, AI pipeline,
+frontend and deployment. Built for the Information Systems Analysis and Design course at the Posts and
+Telecommunications Institute of Technology (PTIT), Vietnam.

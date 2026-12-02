@@ -26,7 +26,8 @@ nằm trong `.gitignore` và **không bao giờ** được commit (Luật Bảo 
 **dự án cá nhân của Trần Đăng Khôi**: tài liệu nộp môn học theo nhóm (cuốn đồ án, báo cáo tiến độ, slide / kịch bản / sổ tay
 bảo vệ, kịch bản và trang quay video, nhật ký công việc) cùng script chỉ dùng để dựng chúng và `chep_ban_giao.sh` cũng nằm
 trong `.gitignore` — vẫn sửa và dựng ở máy như cũ, chỉ không lên repo. Tệp đưa lên không ghi tên thành viên khác, "Nhóm 5",
-mã lớp hay MSSV (`build_docx.py` chỉ ghi tên đề tài ở chân trang). Trước mỗi lần push: xem
+mã lớp hay MSSV (`build_docx.py` chỉ ghi tên đề tài ở chân trang). `README.md` là trang đầu repo, viết **tiếng Anh**
+(ngoại lệ của quy ước tiếng Việt); số liệu trong đó phải khớp `docs/tong-quan-du-an.md`. Trước mỗi lần push: xem
 `git status`, quét tệp mới tìm bí mật / email / số điện thoại ngoài bộ hư cấu `tools/trinh_dien/`. Commit / push chỉ khi
 người dùng yêu cầu. Máy chủ devbox vẫn nhận code bằng `deploy/day_len_may_chu.sh` (rsync), không `git clone`.
 

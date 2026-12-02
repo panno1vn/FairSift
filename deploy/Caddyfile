@@ -1,0 +1,54 @@
+# Cổng vào duy nhất của hệ thống (image "web", deploy/Dockerfile):
+#   /api/*  → dịch vụ api (giữ nguyên tiền tố /api — FastAPI mount dưới /api)
+#   còn lại → giao diện React (tệp tĩnh trong /srv); đường dẫn không có tệp thì trả index.html để
+#             React Router xử lý (/tin/…, /don/…, /ho-so-cua-toi…).
+#
+# DIA_CHI_WEB là địa chỉ site của Caddy:
+#   ":80"             — HTTP thường (máy dev, hoặc đã có HTTPS ở một proxy khác phía trước)
+#   "cv.congty.vn"    — tên miền thật: Caddy tự xin / gia hạn chứng chỉ Let's Encrypt, chuyển http → https
+#   "localhost"       — HTTPS bằng chứng chỉ nội bộ của Caddy (thử trên máy)
+{
+	admin off
+	# Proxy chạy trên chính máy chủ (Tailscale serve / Funnel, đường hầm SSH) vào qua cổng 127.0.0.1, nên Caddy thấy
+	# địa chỉ gateway của mạng Docker (172.16.0.0/12). Chỉ tin X-Forwarded-For từ dải đó — Tailscale ghi đè header
+	# này bằng IP thật của người dùng (đã thử 2026-10-19: header tự gửi lên bị thay). Không tin thì mọi người dùng chung
+	# một IP, giới hạn tần suất của API tính chung cho cả hệ thống. Máy khách gọi thẳng (tên miền thật) không thuộc dải
+	# này nên header tự gửi của họ bị bỏ qua.
+	servers {
+		trusted_proxies static 172.16.0.0/12
+		trusted_proxies_strict
+	}
+}
+
+{$DIA_CHI_WEB::80} {
+	encode zstd gzip
+	request_body {
+		max_size 6MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000 {
+			# API lấy IP từ phần tử đầu của X-Forwarded-For: chỉ gửi đúng một địa chỉ Caddy đã xác định.
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		root * /srv
+		# index.html không được giữ trong bộ nhớ đệm (luôn lấy bản mới sau khi cập nhật); tệp trong
+		# assets/ có mã băm trong tên nên giữ lâu được.
+		@tai_san path /assets/*
+		header @tai_san Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,32 @@
+.cache/
+__pycache__/
+.venv/
+# Bí mật triển khai (mẫu ở .env.example)
+.env
+# Giao diện: thư viện và bản build sinh ra từ package-lock.json / src
+frontend/node_modules/
+frontend/dist/
+frontend/e2e/ket_qua/
+# Dữ liệu thật (CV của người thật, nhãn, gói Kaggle, bản dump database thật) — Luật Bảo vệ dữ liệu cá nhân 2025:
+# KHÔNG BAO GIỜ đưa lên GitHub (repo công khai). Bộ CV hư cấu để trình diễn nằm ở tools/trinh_dien/.
+data/
+*.dump
+*.tar.gpg
+# Cấu hình cá nhân của Claude Code
+.claude/settings.local.json
+# Tài liệu nộp môn học theo nhóm (bìa / phân công có tên thành viên) và ghi chép nội bộ: giữ ở máy, không đưa lên repo.
+docs/BaoCao_DoAn_DeTai70.*
+docs/BaoCao_TienDo_DeTai70*
+docs/Kich_ban_*
+docs/Slide_BaoVe_CuoiKy.pptx
+docs/Slide_BaoCao_GiuaKy.pptx
+docs/So_tay_bao_ve.html
+docs/Huong_dan_quay_video.html
+docs/Nhat_ky_cong_viec.md
+tools/build_slides_baove.py
+tools/build_slides_baocao.py
+tools/build_so_tay.py
+tools/build_huong_dan_quay.py
+tools/huong_dan_quay_mau.html
+tools/ban_giao_muc_luc.md
+tools/chep_ban_giao.sh

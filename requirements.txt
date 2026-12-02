@@ -1,0 +1,8 @@
+# Phụ thuộc cho phần cơ sở dữ liệu (db/models, db/seed.py, tools/build_sql.py,
+# alembic). Phần tài liệu và sơ đồ KHÔNG cần gì ngoài thư viện chuẩn.
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+SQLAlchemy==2.0.54
+psycopg[binary]==3.3.5
+alembic==1.20.0

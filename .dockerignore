@@ -1,0 +1,15 @@
+# DANH SÁCH TRẮNG: chặn tất cả rồi chỉ mở đúng thứ image cần.
+# data/ có CV thật (dữ liệu cá nhân, Nghị định 13/2023) — tuyệt đối không được lọt vào image.
+*
+!alembic.ini
+!db/
+!backend/requirements*.txt
+!backend/sang_loc/
+!backend/mo_hinh/
+!deploy/trien_khai.sh
+!deploy/Caddyfile
+!frontend/
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,1762 @@
+<title>Tech stack Đề tài 70</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Bố cục: mục lục theo tầng dính bên trái (màn rộng), cột đọc ~72 ký tự bên phải; mỗi tầng mang màu của bảng màu sơ đồ
+   trong báo cáo (xanh dương giao diện, xanh lá backend, cam dữ liệu, tím AI). */
+:root {
+  --nen: #f5f7fa; --mat: #ffffff; --mat-2: #eef1f6; --chu: #1a2130; --chu-nhat: #5b6577; --vien: #dfe4ec;
+  --navy: #1f3a68; --tot: #2e7d4f; --nguy: #b23b32;
+  --gd: #3d6db5; --gd-nen: #e7eefb; --be: #3f8a4a; --be-nen: #e4f2e6; --db: #a96500; --db-nen: #fdf0dc;
+  --ai: #7a4f96; --ai-nen: #f0e8f5; --tl: #5f6b7d; --tl-nen: #eceff4;
+  --f-chu: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --f-ma: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --nen: #10151f; --mat: #171e2b; --mat-2: #1f2838; --chu: #e4e8f0; --chu-nhat: #9ba6b8; --vien: #2b3547;
+  --navy: #a9c1f0; --tot: #7fd19f; --nguy: #f08f86;
+  --gd: #8fb0ec; --gd-nen: #1c2a45; --be: #86c98f; --be-nen: #18301e; --db: #f0b45c; --db-nen: #3a2a12;
+  --ai: #c3a3dc; --ai-nen: #2d2238; --tl: #a3adbd; --tl-nen: #232b39; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --nen: #10151f; --mat: #171e2b; --mat-2: #1f2838; --chu: #e4e8f0; --chu-nhat: #9ba6b8; --vien: #2b3547;
+  --navy: #a9c1f0; --tot: #7fd19f; --nguy: #f08f86;
+  --gd: #8fb0ec; --gd-nen: #1c2a45; --be: #86c98f; --be-nen: #18301e; --db: #f0b45c; --db-nen: #3a2a12;
+  --ai: #c3a3dc; --ai-nen: #2d2238; --tl: #a3adbd; --tl-nen: #232b39; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nen); color: var(--chu); font-family: var(--f-chu); font-size: 15.5px; line-height: 1.65; }
+.t-gd { --mau: var(--gd); --mau-nen: var(--gd-nen); } .t-be { --mau: var(--be); --mau-nen: var(--be-nen); }
+.t-db { --mau: var(--db); --mau-nen: var(--db-nen); } .t-ai { --mau: var(--ai); --mau-nen: var(--ai-nen); }
+.t-tl { --mau: var(--tl); --mau-nen: var(--tl-nen); }
+a { color: var(--navy); text-underline-offset: 2px; }
+a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 3px; }
+code { font-family: var(--f-ma); font-size: .85em; background: var(--mat-2); padding: .05em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { text-wrap: balance; line-height: 1.3; }
+.khung { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px;
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; }
+.ben { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 6px; font-size: 13.5px; }
+.ben .nhan-ben { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--chu-nhat); margin: 0 0 8px; font-weight: 600; }
+.ml, .ml ul { list-style: none; margin: 0; padding: 0; }
+.ml > li { margin-bottom: 10px; }
+.ml-tang { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--chu); text-decoration: none; padding: 2px 0; }
+.ml ul { margin: 2px 0 0 4px; padding-left: 12px; border-left: 1px solid var(--vien); }
+.ml ul a { display: block; color: var(--chu-nhat); text-decoration: none; padding: 2px 0; line-height: 1.4; }
+.ml ul a:hover, .ml-tang:hover { color: var(--mau); }
+.cham { width: 9px; height: 9px; border-radius: 50%; background: var(--mau); flex: none; display: inline-block; }
+.gon { display: none; }
+.chinh { min-width: 0; max-width: 780px; }
+.dau h1 { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.35rem); margin: 0 0 10px; letter-spacing: -.02em; color: var(--navy); }
+.dau .mo { color: var(--chu-nhat); margin: 0 0 18px; max-width: 68ch; }
+.tim { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 8px; }
+.tim input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--vien); background: var(--mat); color: var(--chu); }
+.tim .ket { font-size: 13px; color: var(--chu-nhat); font-variant-numeric: tabular-nums; }
+.chu-thich { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--chu-nhat); margin: 10px 0 0; }
+.chu-thich span { display: inline-flex; align-items: center; gap: 6px; }
+.doc-nhanh { background: var(--mat); border: 1px solid var(--vien); border-radius: 14px; padding: 6px 22px 10px; margin: 26px 0 8px; }
+.doc-nhanh h3 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--navy); }
+.doc-nhanh ol { padding-left: 1.3em; } .doc-nhanh li { margin-bottom: 6px; }
+.tang { margin-top: 44px; }
+.tang > h2 { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; margin: 0 0 4px; padding-bottom: 10px; border-bottom: 2px solid var(--mau); color: var(--chu); }
+.tang > h2 .cham { width: 12px; height: 12px; }
+.dem-tang { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--mau); background: var(--mau-nen); padding: 2px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+.cn { padding: 26px 0 8px; border-bottom: 1px solid var(--vien); scroll-margin-top: 16px; }
+.cn:last-child { border-bottom: 0; }
+.cn h3 { font-size: 1.28rem; margin: 0 0 6px; letter-spacing: -.01em; }
+.cn h3 .neo { color: var(--chu); text-decoration: none; }
+.cn h3 .neo:hover { color: var(--mau); }
+.cn h4 { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--mau); margin: 18px 0 4px; font-weight: 700; }
+.cn p { margin: 0 0 10px; }
+.cn ul { margin: 0 0 10px; padding-left: 1.2em; } .cn li { margin-bottom: 4px; }
+.bang { overflow-x: auto; margin: 6px 0 14px; border: 1px solid var(--vien); border-radius: 10px; background: var(--mat); }
+table { border-collapse: collapse; width: 100%; font-size: 13.8px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--vien); }
+th { background: var(--mat-2); font-weight: 600; font-size: 12.5px; color: var(--chu-nhat); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; min-width: 9em; }
+.my { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0 6px; }
+.my > div { background: var(--mat); border: 1px solid var(--vien); border-radius: 10px; padding: 4px 16px 6px; min-width: 0; }
+.my h4 { margin-top: 10px; }
+.my ul { list-style: none; padding-left: 0; }
+.my li { position: relative; padding-left: 18px; }
+.my li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.manh h4 { color: var(--tot); } .manh li::before { content: "+"; color: var(--tot); }
+.yeu h4 { color: var(--nguy); } .yeu li::before { content: "−"; color: var(--nguy); }
+.hd { margin: 10px 0 14px; border-left: 3px solid var(--mau); background: var(--mau-nen); border-radius: 0 10px 10px 0; padding: 10px 16px 4px; }
+.hd p { margin: 0 0 8px; }
+.hoi { font-weight: 600; }
+.nhan-hd { display: inline-block; min-width: 2.6em; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mau); font-weight: 700; margin-right: 6px; }
+.khong-khop { color: var(--chu-nhat); padding: 24px 0; }
+.cuoi { margin-top: 48px; font-size: 13px; color: var(--chu-nhat); }
+@media (max-width: 980px) {
+  .khung { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 48px; }
+  .ben { display: none; }
+  .gon { display: block; margin: 16px 0 0; background: var(--mat); border: 1px solid var(--vien); border-radius: 12px; padding: 10px 16px; font-size: 14px; }
+  .gon summary { cursor: pointer; font-weight: 600; }
+  .gon .ml { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="khung">
+  <nav class="ben" aria-label="Mục lục"><p class="nhan-ben">Theo tầng</p><ul class="ml"><li class="t-gd"><a class="ml-tang" href="#giao-dien"><span class="cham"></span>Giao diện</a><ul><li><a href="#giao-dien--react-19">React 19</a></li><li><a href="#giao-dien--typescript-7">TypeScript 7</a></li><li><a href="#giao-dien--vite-8">Vite 8</a></li><li><a href="#giao-dien--react-router-7">React Router 7</a></li><li><a href="#giao-dien--tanstack-query-5">TanStack Query 5</a></li><li><a href="#giao-dien--thu-vien-phu-cua-giao-dien">Thư viện phụ của giao diện</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#cong-vao"><span class="cham"></span>Cổng vào</a><ul><li><a href="#cong-vao--caddy-2-10">Caddy 2.10</a></li></ul></li><li class="t-be"><a class="ml-tang" href="#backend"><span class="cham"></span>Backend</a><ul><li><a href="#backend--python-3-14">Python 3.14</a></li><li><a href="#backend--fastapi-va-uvicorn">FastAPI và Uvicorn</a></li><li><a href="#backend--pydantic-2">Pydantic 2</a></li><li><a href="#backend--sqlalchemy-core-va-psycopg-3">SQLAlchemy Core và psycopg 3</a></li><li><a href="#backend--alembic">Alembic</a></li><li><a href="#backend--xac-thuc-jwt-refresh-token-argon2id">Xác thực: JWT, refresh token, argon2id</a></li><li><a href="#backend--dang-nhap-mot-lan-openid-connect">Đăng nhập một lần: OpenID Connect</a></li><li><a href="#backend--hang-doi-viec-bang-bang-postgresql">Hàng đợi việc bằng bảng PostgreSQL</a></li><li><a href="#backend--thu-hang-doi-trong-database-smtp-va-tep-ics">Thư: hàng đợi trong database, SMTP và tệp .ics</a></li><li><a href="#backend--nhan-cv-tu-hop-thu-imap">Nhận CV từ hộp thư: IMAP</a></li></ul></li><li class="t-db"><a class="ml-tang" href="#co-so-du-lieu"><span class="cham"></span>Cơ sở dữ liệu</a><ul><li><a href="#co-so-du-lieu--postgresql-18">PostgreSQL 18</a></li><li><a href="#co-so-du-lieu--role-grant-theo-cot-va-row-level-security">Role, GRANT theo cột và Row Level Security</a></li><li><a href="#co-so-du-lieu--pgvector-0-8">pgvector 0.8</a></li></ul></li><li class="t-ai"><a class="ml-tang" href="#ai-chay-tai-cho"><span class="cham"></span>AI (chạy tại chỗ)</a><ul><li><a href="#ai-chay-tai-cho--doc-pdf-bang-pdfium-docx-bang-python-docx">Đọc PDF bằng PDFium, DOCX bằng python-docx</a></li><li><a href="#ai-chay-tai-cho--ocr-tesseract-5">OCR: Tesseract 5</a></li><li><a href="#ai-chay-tai-cho--embedding-multilingual-e5-base">Embedding: multilingual-e5-base</a></li><li><a href="#ai-chay-tai-cho--xep-hang-lightgbm-lambdarank">Xếp hạng: LightGBM lambdarank</a></li><li><a href="#ai-chay-tai-cho--trich-xuat-tu-dien-va-bieu-thuc-chinh-quy">Trích xuất: từ điển và biểu thức chính quy</a></li><li><a href="#ai-chay-tai-cho--llm-ngoai-tuyen-ollama-va-qwen-chi-de-dung-du-lieu">LLM ngoại tuyến: Ollama và Qwen (chỉ để dựng dữ liệu)</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#trien-khai-va-van-hanh"><span class="cham"></span>Triển khai và vận hành</a><ul><li><a href="#trien-khai-va-van-hanh--docker-va-docker-compose">Docker và Docker Compose</a></li><li><a href="#trien-khai-va-van-hanh--systemd-va-tailscale-funnel">systemd và Tailscale Funnel</a></li><li><a href="#trien-khai-va-van-hanh--sao-luu-pg-dump-va-gpg">Sao lưu: pg_dump và gpg</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#kiem-thu"><span class="cham"></span>Kiểm thử</a><ul><li><a href="#kiem-thu--pytest-vitest-playwright-va-kich-ban-sql">pytest, Vitest, Playwright và kịch bản SQL</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#thu-vien-va-cong-cu-phu"><span class="cham"></span>Thư viện và công cụ phụ</a><ul><li><a href="#thu-vien-va-cong-cu-phu--cac-thu-vien-nho">Các thư viện nhỏ</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#cau-hoi-xuyen-tang"><span class="cham"></span>Câu hỏi xuyên tầng</a><ul><li><a href="#cau-hoi-xuyen-tang--nhung-cau-hoi-dung-nhieu-cong-nghe-cung-luc">Những câu hỏi đụng nhiều công nghệ cùng lúc</a></li></ul></li></ul></nav>
+  <main class="chinh">
+    <header class="dau">
+      <h1>Tech stack — Hệ thống sàng lọc CV (Đề tài 70)</h1>
+      <div class="mo"><h1>Tech stack — Hệ thống sàng lọc CV (Đề tài 70)</h1>
+<p>Tài liệu này giải thích từng công nghệ mà hệ thống đang dùng: nó là gì, làm việc gì trong hệ thống, vì sao chọn nó, có
+thể thay bằng gì, mạnh yếu ra sao, và cách trả lời khi người phỏng vấn kỹ thuật hỏi &quot;nếu muốn thêm / đổi X thì sao&quot;.
+Phiên bản ghi đúng bản đã chạy phép thử (tệp <code>requirements*.txt</code>, <code>package.json</code>, <code>compose.yaml</code>).</p>
+</div>
+      <div class="tim">
+        <input id="tim" type="search" placeholder="Tìm công nghệ hoặc từ khoá, ví dụ: redis, rls, ocr, bao mat" aria-label="Tìm trong tài liệu">
+        <span class="ket" id="ket">32 mục</span>
+      </div>
+      <div class="chu-thich" aria-label="Màu theo tầng">
+        <span class="t-gd"><span class="cham"></span>Giao diện</span><span class="t-be"><span class="cham"></span>Backend</span>
+        <span class="t-db"><span class="cham"></span>Cơ sở dữ liệu</span><span class="t-ai"><span class="cham"></span>AI</span>
+        <span class="t-tl"><span class="cham"></span>Hạ tầng, kiểm thử, chung</span>
+      </div>
+      <details class="gon"><summary>Mục lục theo tầng</summary><ul class="ml"><li class="t-gd"><a class="ml-tang" href="#giao-dien"><span class="cham"></span>Giao diện</a><ul><li><a href="#giao-dien--react-19">React 19</a></li><li><a href="#giao-dien--typescript-7">TypeScript 7</a></li><li><a href="#giao-dien--vite-8">Vite 8</a></li><li><a href="#giao-dien--react-router-7">React Router 7</a></li><li><a href="#giao-dien--tanstack-query-5">TanStack Query 5</a></li><li><a href="#giao-dien--thu-vien-phu-cua-giao-dien">Thư viện phụ của giao diện</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#cong-vao"><span class="cham"></span>Cổng vào</a><ul><li><a href="#cong-vao--caddy-2-10">Caddy 2.10</a></li></ul></li><li class="t-be"><a class="ml-tang" href="#backend"><span class="cham"></span>Backend</a><ul><li><a href="#backend--python-3-14">Python 3.14</a></li><li><a href="#backend--fastapi-va-uvicorn">FastAPI và Uvicorn</a></li><li><a href="#backend--pydantic-2">Pydantic 2</a></li><li><a href="#backend--sqlalchemy-core-va-psycopg-3">SQLAlchemy Core và psycopg 3</a></li><li><a href="#backend--alembic">Alembic</a></li><li><a href="#backend--xac-thuc-jwt-refresh-token-argon2id">Xác thực: JWT, refresh token, argon2id</a></li><li><a href="#backend--dang-nhap-mot-lan-openid-connect">Đăng nhập một lần: OpenID Connect</a></li><li><a href="#backend--hang-doi-viec-bang-bang-postgresql">Hàng đợi việc bằng bảng PostgreSQL</a></li><li><a href="#backend--thu-hang-doi-trong-database-smtp-va-tep-ics">Thư: hàng đợi trong database, SMTP và tệp .ics</a></li><li><a href="#backend--nhan-cv-tu-hop-thu-imap">Nhận CV từ hộp thư: IMAP</a></li></ul></li><li class="t-db"><a class="ml-tang" href="#co-so-du-lieu"><span class="cham"></span>Cơ sở dữ liệu</a><ul><li><a href="#co-so-du-lieu--postgresql-18">PostgreSQL 18</a></li><li><a href="#co-so-du-lieu--role-grant-theo-cot-va-row-level-security">Role, GRANT theo cột và Row Level Security</a></li><li><a href="#co-so-du-lieu--pgvector-0-8">pgvector 0.8</a></li></ul></li><li class="t-ai"><a class="ml-tang" href="#ai-chay-tai-cho"><span class="cham"></span>AI (chạy tại chỗ)</a><ul><li><a href="#ai-chay-tai-cho--doc-pdf-bang-pdfium-docx-bang-python-docx">Đọc PDF bằng PDFium, DOCX bằng python-docx</a></li><li><a href="#ai-chay-tai-cho--ocr-tesseract-5">OCR: Tesseract 5</a></li><li><a href="#ai-chay-tai-cho--embedding-multilingual-e5-base">Embedding: multilingual-e5-base</a></li><li><a href="#ai-chay-tai-cho--xep-hang-lightgbm-lambdarank">Xếp hạng: LightGBM lambdarank</a></li><li><a href="#ai-chay-tai-cho--trich-xuat-tu-dien-va-bieu-thuc-chinh-quy">Trích xuất: từ điển và biểu thức chính quy</a></li><li><a href="#ai-chay-tai-cho--llm-ngoai-tuyen-ollama-va-qwen-chi-de-dung-du-lieu">LLM ngoại tuyến: Ollama và Qwen (chỉ để dựng dữ liệu)</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#trien-khai-va-van-hanh"><span class="cham"></span>Triển khai và vận hành</a><ul><li><a href="#trien-khai-va-van-hanh--docker-va-docker-compose">Docker và Docker Compose</a></li><li><a href="#trien-khai-va-van-hanh--systemd-va-tailscale-funnel">systemd và Tailscale Funnel</a></li><li><a href="#trien-khai-va-van-hanh--sao-luu-pg-dump-va-gpg">Sao lưu: pg_dump và gpg</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#kiem-thu"><span class="cham"></span>Kiểm thử</a><ul><li><a href="#kiem-thu--pytest-vitest-playwright-va-kich-ban-sql">pytest, Vitest, Playwright và kịch bản SQL</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#thu-vien-va-cong-cu-phu"><span class="cham"></span>Thư viện và công cụ phụ</a><ul><li><a href="#thu-vien-va-cong-cu-phu--cac-thu-vien-nho">Các thư viện nhỏ</a></li></ul></li><li class="t-tl"><a class="ml-tang" href="#cau-hoi-xuyen-tang"><span class="cham"></span>Câu hỏi xuyên tầng</a><ul><li><a href="#cau-hoi-xuyen-tang--nhung-cau-hoi-dung-nhieu-cong-nghe-cung-luc">Những câu hỏi đụng nhiều công nghệ cùng lúc</a></li></ul></li></ul></details>
+    </header>
+    <section class="doc-nhanh" id="doc-nhanh"><h3>Toàn cảnh trong một bảng</h3>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Tầng</th>
+<th>Công nghệ</th>
+<th>Một câu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Giao diện</td>
+<td>React 19, TypeScript 7, Vite 8, React Router 7, TanStack Query 5</td>
+<td>Trang web một trang (SPA), build thành tệp tĩnh</td>
+</tr>
+<tr>
+<td>Cổng vào</td>
+<td>Caddy 2.10</td>
+<td>HTTPS, phục vụ giao diện, chuyển <code>/api</code> sang backend</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Python 3.14, FastAPI, Uvicorn, Pydantic 2, SQLAlchemy Core, psycopg 3, Alembic</td>
+<td>API nghiệp vụ + worker AI + tiến trình gửi thư</td>
+</tr>
+<tr>
+<td>Cơ sở dữ liệu</td>
+<td>PostgreSQL 18, pgvector 0.8, RLS, <code>citext</code>, <code>unaccent</code></td>
+<td>Lưu dữ liệu, phân quyền, hàng đợi, vector</td>
+</tr>
+<tr>
+<td>AI (chạy tại chỗ)</td>
+<td>PDFium, Tesseract 5, multilingual-e5-base, LightGBM lambdarank, từ điển + regex</td>
+<td>Đọc CV, hiểu nghĩa kỹ năng, chấm và xếp hạng</td>
+</tr>
+<tr>
+<td>Triển khai</td>
+<td>Docker Compose (7 dịch vụ), systemd, Tailscale Funnel, pg_dump + gpg</td>
+<td>Một lệnh dựng cả hệ thống, tự lên khi bật máy</td>
+</tr>
+<tr>
+<td>Kiểm thử</td>
+<td>pytest, Vitest, Playwright, kịch bản SQL</td>
+<td>Kiểm từ quyền database tới thao tác trên trình duyệt thật</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Bốn nguyên tắc chi phối mọi lựa chọn</h3>
+<ol>
+<li><strong>Dữ liệu ứng viên không rời máy chủ.</strong> Lúc vận hành không gọi API AI, OCR hay lịch nào bên ngoài. Đây là lý do
+chọn mô hình chạy tại chỗ thay vì ChatGPT / Google Vision.</li>
+<li><strong>Ít thành phần phải vận hành.</strong> PostgreSQL làm luôn hàng đợi việc, hàng đợi thư, kho vector và phân quyền, thay vì
+thêm Redis, RabbitMQ, Pinecone.</li>
+<li><strong>Giải thích được từng điểm số.</strong> Trích xuất bằng luật, chấm bằng LightGBM có phân rã đóng góp đặc trưng; không dùng
+mô hình hộp đen để quyết định.</li>
+<li><strong>Ranh giới bảo mật đặt ở tầng thấp nhất.</strong> Quyền kiểm ở database (role, GRANT, RLS), không chỉ ở code. Code quên một
+dòng <code>if</code> thì database vẫn chặn.</li>
+</ol>
+<h3>Khung trả lời câu hỏi &quot;nếu đổi / thêm X thì sao&quot;</h3>
+<p>Gặp câu hỏi dạng &quot;sao không dùng Y&quot;, &quot;muốn thêm Z thì sao&quot;, trả lời theo bốn bước:</p>
+<ol>
+<li><strong>Hiện tại X đang gánh việc gì</strong>, và những gì đang dựa vào nó.</li>
+<li><strong>Đổi sang Y thì được gì, mất gì.</strong> Nói cả cái mất; người hỏi muốn thấy bạn biết đánh đổi.</li>
+<li><strong>Khi nào đáng đổi</strong>: một ngưỡng cụ thể (số người dùng, số CV, số nhóm phát triển, yêu cầu pháp lý).</li>
+<li><strong>Đổi thì đụng chỗ nào trong mã.</strong> Nếu kiến trúc đã chừa chỗ (ví dụ lớp lưu tệp, bảng phiên bản mô hình) thì nói ra.</li>
+</ol>
+<p>Đừng chê công nghệ khác. Câu tốt nhất thường là &quot;ở quy mô này X đủ và rẻ hơn; tới ngưỡng N thì chuyển sang Y, và mã đã
+tách chỗ để chuyển&quot;.</p>
+</section>
+    <section class="tang t-gd" id="giao-dien"><h2><span class="cham"></span>Giao diện<span class="dem-tang">6</span></h2><section class="cn" id="giao-dien--react-19"><h3><a class="neo" href="#giao-dien--react-19">React 19</a></h3><h4>Là gì</h4>
+<p>Thư viện JavaScript dựng giao diện từ các component. Mỗi component là một hàm nhận dữ liệu (props, state) và trả về giao
+diện; dữ liệu đổi thì React tự cập nhật đúng phần trang bị ảnh hưởng.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Toàn bộ giao diện là một SPA (single-page application) cho bốn vai trò: ứng viên (trang việc làm, nộp CV, hồ sơ của tôi),
+chuyên viên (tin, tiêu chí, bảng xếp hạng, chi tiết hồ sơ, nhập CV, lịch phỏng vấn), trưởng bộ phận, quản trị viên.
+Build thành tệp tĩnh <code>dist/</code>, Caddy phục vụ. Mã: <code>frontend/src/trang/</code>, <code>frontend/src/components/</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Phổ biến nhất nên tài liệu, thư viện và người biết đều nhiều. Hầu hết màn hình nằm sau đăng nhập, nhiều tương tác (bảng
+xếp hạng, đặt lịch, nhập CV hàng loạt), không cần SEO, nên SPA hợp hơn trang render ở máy chủ.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vue 3</td>
+<td>Dễ học, template gần HTML</td>
+<td>Đã quen React hơn; hệ sinh thái nhỏ hơn</td>
+</tr>
+<tr>
+<td>Angular</td>
+<td>Khung đầy đủ (router, form, DI) sẵn, hợp dự án doanh nghiệp lớn</td>
+<td>Nặng, nhiều khái niệm so với cỡ dự án</td>
+</tr>
+<tr>
+<td>Svelte</td>
+<td>Biên dịch ra JS nhỏ, nhanh</td>
+<td>Ít thư viện, ít người biết</td>
+</tr>
+<tr>
+<td>Next.js</td>
+<td>Render ở máy chủ, SEO tốt</td>
+<td>Cần thêm máy chủ Node; trang cần SEO chỉ có <code>/viec-lam</code></td>
+</tr>
+<tr>
+<td>Render ở máy chủ (Jinja, HTMX)</td>
+<td>Ít JavaScript, một ngôn ngữ</td>
+<td>Màn hình xếp hạng, lịch, nhập CV quá nhiều tương tác</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Component tái sử dụng (khung trang, bảng, hộp thoại).</li>
+<li>Giao diện tách hẳn khỏi API, nên API dùng lại được cho app di động.</li>
+<li>Hệ sinh thái lớn nhất trong các thư viện giao diện.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>SPA phải tải JavaScript trước khi hiện nội dung, lần mở đầu chậm hơn trang render sẵn.</li>
+<li>SEO kém nếu không render trước.</li>
+<li>React chỉ lo phần hiển thị; router, lấy dữ liệu, form phải tự chọn thư viện ghép vào.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Trang việc làm công khai cần lên Google, SPA có kém SEO không?</p><p class="dap"><span class="nhan-hd">Đáp</span>Đúng là điểm yếu. Cách sửa không phải đổi cả giao diện: render trước riêng trang <code>/viec-lam</code> (sinh HTML tĩnh
+cho từng tin) và thêm dữ liệu có cấu trúc JobPosting để tin hiện trên Google for Jobs. Phần nội bộ sau đăng nhập không
+cần SEO.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn làm app di động thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>API là REST / JSON tách khỏi giao diện nên dùng lại nguyên. React Native dùng lại được cách viết component và
+TanStack Query. Chỗ phải đổi là nơi giữ refresh token: web dùng cookie <code>httpOnly</code>, app dùng kho bảo mật của máy
+(Keychain / Keystore).</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao không dùng thư viện giao diện như MUI, Ant Design?</p><p class="dap"><span class="nhan-hd">Đáp</span>CSS tự viết thì nhẹ, không phụ thuộc, đủ cho số màn hình hiện có. Đổi lại tốn công làm bảng, hộp thoại. Nhiều
+người cùng làm giao diện hoặc thêm nhiều màn hình thì nên dùng thư viện component để giao diện đồng nhất.</p></div>
+</section><section class="cn" id="giao-dien--typescript-7"><h3><a class="neo" href="#giao-dien--typescript-7">TypeScript 7</a></h3><h4>Là gì</h4>
+<p>JavaScript có thêm kiểu tĩnh. Trình biên dịch kiểm lỗi kiểu trước khi chạy rồi bỏ kiểu đi thành JavaScript thường. Bản 7
+là trình biên dịch viết lại bằng Go, kiểm kiểu nhanh hơn nhiều so với bản cũ.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Toàn bộ <code>frontend/src</code> viết bằng TypeScript. Kiểu dữ liệu API trả về khai ở <code>frontend/src/api/kieu.ts</code>. Lệnh
+<code>npm run kiem-kieu</code> (<code>tsc --noEmit</code>) chạy trước mỗi lần build.</p>
+<h4>Vì sao chọn</h4>
+<p>Dữ liệu API nhiều trường (đơn, điểm, lịch, quyết định). Đổi tên một trường ở backend thì TypeScript chỉ ra mọi chỗ dùng
+sai, trước khi người dùng gặp lỗi. Editor gợi ý trường đúng khi gõ.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JavaScript thuần</td>
+<td>Không cần bước biên dịch</td>
+<td>Lỗi kiểu chỉ lộ lúc chạy</td>
+</tr>
+<tr>
+<td>JSDoc + <code>checkJs</code></td>
+<td>Kiểu nằm trong comment, không đổi đuôi tệp</td>
+<td>Dài dòng, kém hơn với kiểu phức tạp</td>
+</tr>
+<tr>
+<td>Sinh kiểu từ OpenAPI (openapi-typescript)</td>
+<td>Một nguồn kiểu cho cả backend và frontend</td>
+<td>Đây là hướng nâng cấp, chưa làm</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Bắt lỗi sớm, sửa tên / cấu trúc an toàn.</li>
+<li>Kiểu là tài liệu sống của dữ liệu.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Kiểu chỉ có lúc biên dịch: dữ liệu thật từ API khác kiểu khai thì không ai kiểm lúc chạy.</li>
+<li><code>kieu.ts</code> khai tay, có thể lệch với model Pydantic ở backend.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Kiểu khai hai lần ở backend và frontend, lệch thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Đó là rủi ro hiện tại. FastAPI đã tự sinh đặc tả OpenAPI từ Pydantic; thêm bước sinh kiểu TypeScript từ đặc tả
+đó lúc build là có một nguồn duy nhất. Hiện chưa làm; phép thử đầu-cuối trên trình duyệt thật bắt phần lớn chỗ lệch.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn kiểm dữ liệu cả lúc chạy?</p><p class="dap"><span class="nhan-hd">Đáp</span>Thêm Zod (hoặc Valibot) cho các chỗ quan trọng: khai lược đồ một lần, vừa kiểm lúc chạy vừa suy ra kiểu.</p></div>
+</section><section class="cn" id="giao-dien--vite-8"><h3><a class="neo" href="#giao-dien--vite-8">Vite 8</a></h3><h4>Là gì</h4>
+<p>Công cụ build và máy chủ phát triển cho frontend. Lúc phát triển, Vite đưa mã nguồn cho trình duyệt dạng ES module, sửa
+tệp là trang cập nhật ngay (hot module replacement). Lúc build, Vite gom và rút gọn mã thành vài tệp tĩnh.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p><code>npm run dev</code> chạy giao diện ở cổng 5173 và chuyển <code>/api</code> sang backend (<code>frontend/vite.config.ts</code>). <code>npm run build</code> ra
+<code>dist/</code>, image <code>web</code> chép <code>dist/</code> vào Caddy. Vitest dùng chung cấu hình của Vite.</p>
+<h4>Vì sao chọn</h4>
+<p>Nhanh, cấu hình ít, là cách dựng dự án React chuẩn hiện nay (Create React App đã bị ngừng năm 2025).</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>webpack</td>
+<td>Linh hoạt nhất, plugin nhiều nhất</td>
+<td>Cấu hình dài, chậm hơn</td>
+</tr>
+<tr>
+<td>Create React App</td>
+<td>Từng là mặc định</td>
+<td>Đã ngừng phát triển</td>
+</tr>
+<tr>
+<td>Parcel</td>
+<td>Không cần cấu hình</td>
+<td>Cộng đồng nhỏ hơn</td>
+</tr>
+<tr>
+<td>Next.js / React Router framework mode</td>
+<td>Có render ở máy chủ</td>
+<td>Cần máy chủ Node chạy thường trực</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Khởi động và cập nhật gần như tức thì khi phát triển.</li>
+<li>Một tệp cấu hình ngắn cho cả dev, build, test.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Lúc dev không gom mã, lúc build có gom: hiếm khi có lỗi chỉ lộ ở bản build.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Có lỗi nào chỉ thấy trên bản build không, kiểm thế nào?</p><p class="dap"><span class="nhan-hd">Đáp</span>Có thể có, nên phép thử đầu-cuối (Playwright) chạy trên stack Docker dùng đúng bản build, không chạy trên máy chủ
+dev.</p></div>
+</section><section class="cn" id="giao-dien--react-router-7"><h3><a class="neo" href="#giao-dien--react-router-7">React Router 7</a></h3><h4>Là gì</h4>
+<p>Thư viện định tuyến phía trình duyệt: đổi URL thì hiện component tương ứng mà không tải lại trang.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Các đường như <code>/viec-lam</code>, <code>/dang-nhap</code>, trang tin, hồ sơ của tôi; chặn trang theo vai trò; hàm <code>trangSauDangNhap(tu, …)</code>
+đưa người dùng về đúng chỗ sau đăng nhập mà không mất <code>?nguon=</code> (kênh ứng tuyển). Caddy trả <code>index.html</code> cho mọi đường
+không phải <code>/api</code> để tải lại trang ở đường nào cũng được.</p>
+<h4>Vì sao chọn</h4>
+<p>Thư viện định tuyến phổ biến nhất cho React, ổn định.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TanStack Router</td>
+<td>Kiểm kiểu chặt cho tham số URL</td>
+<td>Mới hơn, ít người dùng hơn</td>
+</tr>
+<tr>
+<td>Định tuyến theo tệp của Next.js</td>
+<td>Không phải khai đường</td>
+<td>Phải dùng cả Next.js</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Quen thuộc, tài liệu nhiều.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Bản 6 → 7 đổi nhiều API; nâng phiên bản lớn tốn công.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Chặn trang theo vai trò ở frontend có đủ an toàn không?</p><p class="dap"><span class="nhan-hd">Đáp</span>Không, và hệ thống không dựa vào nó. Frontend chỉ ẩn trang cho dễ dùng. Quyền thật kiểm ở API (mỗi endpoint
+khai role) và ở database (GRANT + RLS). Ai sửa JavaScript để mở trang cũng chỉ nhận lỗi 403 hoặc dữ liệu rỗng.</p></div>
+</section><section class="cn" id="giao-dien--tanstack-query-5"><h3><a class="neo" href="#giao-dien--tanstack-query-5">TanStack Query 5</a></h3><h4>Là gì</h4>
+<p>Thư viện quản lý dữ liệu lấy từ máy chủ: gọi API, giữ cache, tự làm mới, báo trạng thái đang tải / lỗi, tự thử lại.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Mọi màn hình đọc API qua <code>useQuery</code>. Sau khi chuyển trạng thái đơn thì đánh dấu cache cũ để bảng tự tải lại. Chuông thông
+báo hỏi lại mỗi 60 giây; &quot;Hồ sơ của tôi&quot; hỏi 5 giây một lần khi CV đang được chấm, chấm xong thì dừng. Mã:
+<code>frontend/src/api/truy_van.ts</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Phần lớn trạng thái của ứng dụng này là dữ liệu của máy chủ, không phải trạng thái riêng của giao diện, nên không cần
+Redux.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redux Toolkit + RTK Query</td>
+<td>Mạnh khi có nhiều trạng thái phía trình duyệt phức tạp</td>
+<td>Nhiều code khuôn mẫu</td>
+</tr>
+<tr>
+<td>SWR</td>
+<td>Nhẹ hơn</td>
+<td>Ít tính năng cho thao tác ghi</td>
+</tr>
+<tr>
+<td>Tự viết <code>fetch</code> + <code>useEffect</code></td>
+<td>Không thêm thư viện</td>
+<td>Dễ lỗi: tải trùng, dữ liệu cũ, không thử lại</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Ít code cho tải, cache, làm mới.</li>
+<li>Hỏi lại định kỳ có điều kiện (chỉ khi CV đang chấm).</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Hỏi định kỳ (polling) tốn request hơn máy chủ chủ động đẩy.</li>
+<li>Đặt sai khoá cache thì màn hình hiện dữ liệu cũ.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn thông báo hiện tức thì thay vì chờ 60 giây?</p><p class="dap"><span class="nhan-hd">Đáp</span>Thêm kênh đẩy: Server-Sent Events (một chiều, đủ cho thông báo) hoặc WebSocket. Phía database dùng
+<code>LISTEN / NOTIFY</code> của PostgreSQL để API biết có thông báo mới. Phải tính thêm kết nối mở lâu qua Caddy và khi có nhiều bản
+sao API. Với tuyển dụng, chậm 60 giây chấp nhận được nên chưa làm.</p></div>
+</section><section class="cn" id="giao-dien--thu-vien-phu-cua-giao-dien"><h3><a class="neo" href="#giao-dien--thu-vien-phu-cua-giao-dien">Thư viện phụ của giao diện</a></h3><h4>Là gì</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Thư viện</th>
+<th>Việc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fflate</td>
+<td>Giải nén ZIP ngay trên trình duyệt khi nhập CV hàng loạt, lọc định dạng / dung lượng, rồi tải từng tệp một request (≤ 5 MB) cho vừa giới hạn 6 MB của Caddy</td>
+</tr>
+<tr>
+<td>qrcode</td>
+<td>Sinh mã QR cho link đăng tin riêng từng kênh (<code>?nguon=</code>)</td>
+</tr>
+<tr>
+<td>CSS tự viết</td>
+<td>Không dùng Tailwind hay thư viện component; một bảng màu, vài lớp dùng chung</td>
+</tr>
+</tbody>
+</table></div>
+</section></section><section class="tang t-tl" id="cong-vao"><h2><span class="cham"></span>Cổng vào<span class="dem-tang">1</span></h2><section class="cn" id="cong-vao--caddy-2-10"><h3><a class="neo" href="#cong-vao--caddy-2-10">Caddy 2.10</a></h3><h4>Là gì</h4>
+<p>Máy chủ web và reverse proxy viết bằng Go. Điểm đặc biệt: tự xin và gia hạn chứng chỉ HTTPS (Let's Encrypt) khi có tên
+miền, không cần cấu hình thêm.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Container <code>web</code>: phục vụ <code>dist/</code> của React; chuyển <code>/api/*</code> sang container <code>api</code> (cùng nguồn gốc nên không cần CORS);
+thêm header bảo mật; giới hạn thân request 6 MB (CV tối đa 5 MB); chỉ tin header <code>X-Forwarded-For</code> từ dải mạng Docker để
+giới hạn tần suất theo đúng IP người dùng. Mã: <code>deploy/Caddyfile</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>HTTPS tự động, cấu hình ngắn trong một tệp, image nhỏ.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nginx</td>
+<td>Phổ biến nhất, hiệu năng cao, ví dụ nhiều</td>
+<td>HTTPS phải thêm certbot; cấu hình dài hơn</td>
+</tr>
+<tr>
+<td>Traefik</td>
+<td>Tự nhận container qua nhãn Docker, hợp Kubernetes</td>
+<td>Nhiều khái niệm hơn cho một máy chủ</td>
+</tr>
+<tr>
+<td>Apache httpd</td>
+<td>Lâu đời, module nhiều</td>
+<td>Nặng hơn, cấu hình cũ</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>HTTPS là mặc định, không quên được.</li>
+<li>Cấu hình đọc được ngay.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Ít người dùng hơn Nginx nên ít ví dụ cho cấu hình lạ.</li>
+<li>Thêm module bên thứ ba phải build lại tệp chạy.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao không để FastAPI phục vụ luôn tệp giao diện?</p><p class="dap"><span class="nhan-hd">Đáp</span>Tách việc: Caddy phục vụ tệp tĩnh nhanh, nén, lo HTTPS, chặn request quá lớn trước khi tới Python. API chỉ lo
+nghiệp vụ.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn chạy ba bản API thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span><code>reverse_proxy</code> của Caddy nhận nhiều đích và tự cân bằng tải. API không giữ dữ liệu trong bộ nhớ, trừ bộ đếm
+giới hạn tần suất (xem câu hỏi về Redis ở cuối tài liệu).</p></div>
+</section></section><section class="tang t-be" id="backend"><h2><span class="cham"></span>Backend<span class="dem-tang">10</span></h2><section class="cn" id="backend--python-3-14"><h3><a class="neo" href="#backend--python-3-14">Python 3.14</a></h3><h4>Là gì</h4>
+<p>Ngôn ngữ lập trình thông dịch, có hệ sinh thái mạnh nhất cho AI và xử lý dữ liệu.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Viết API, worker AI, tiến trình gửi thư, script huấn luyện mô hình, và cả các công cụ dựng báo cáo / sơ đồ / slide trong
+<code>tools/</code>. Một ngôn ngữ cho mọi phần phía máy chủ.</p>
+<h4>Vì sao chọn</h4>
+<p>Thư viện AI (torch, sentence-transformers, LightGBM) mạnh nhất ở Python. Quan trọng hơn: worker phải tính đặc trưng
+giống hệt lúc huấn luyện. <code>backend/sang_loc/ai/</code> là bản chép của <code>tools/du_lieu_local/</code>, có phép thử
+<code>test_khop_huan_luyen.py</code> kiểm hai bên khớp. Khác ngôn ngữ thì không chép được, phải viết lại và dễ lệch.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js / NestJS</td>
+<td>Một ngôn ngữ với giao diện</td>
+<td>AI vẫn phải chạy dịch vụ Python riêng</td>
+</tr>
+<tr>
+<td>Java Spring Boot</td>
+<td>Mạnh trong doanh nghiệp, kiểu chặt</td>
+<td>Nặng; AI vẫn phải Python</td>
+</tr>
+<tr>
+<td>Go</td>
+<td>Nhanh, tệp chạy gọn</td>
+<td>Thư viện AI yếu</td>
+</tr>
+<tr>
+<td>C# .NET</td>
+<td>Mạnh, công cụ tốt</td>
+<td>Thư viện AI yếu hơn Python</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Một ngôn ngữ cho API, AI, huấn luyện, công cụ.</li>
+<li>Viết nhanh, đọc dễ.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Chậm hơn Go / Java với tác vụ CPU thuần.</li>
+<li>GIL: một tiến trình chỉ chạy một luồng Python tại một lúc, nên tác vụ CPU nặng phải chạy nhiều tiến trình
+(<code>--scale worker=N</code>), không chạy nhiều luồng.</li>
+<li>Kiểu động; dựa vào Pydantic và phép thử để bắt lỗi.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Python chậm, sao dùng làm backend?</p><p class="dap"><span class="nhan-hd">Đáp</span>Phần nặng thật là mô hình, mà torch, LightGBM, PDFium đều viết bằng C / C++; Python chỉ điều phối. API phần lớn
+thời gian là chờ database. Số đo: bảng xếp hạng 1.000 hồ sơ dưới 2 giây, chấm một hồ sơ dưới 5 ms.</p></div>
+</section><section class="cn" id="backend--fastapi-va-uvicorn"><h3><a class="neo" href="#backend--fastapi-va-uvicorn">FastAPI và Uvicorn</a></h3><h4>Là gì</h4>
+<p>FastAPI là framework web Python dựa trên khai báo kiểu: khai tham số có kiểu thì FastAPI tự kiểm dữ liệu vào và tự sinh
+tài liệu OpenAPI (trang <code>/docs</code>). Uvicorn là máy chủ ASGI chạy ứng dụng FastAPI; dùng uvloop và httptools để nhanh hơn.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Một ứng dụng chia router theo nghiệp vụ: xác thực, tin, đơn, xếp hạng, trang công khai, nhập CV, phỏng vấn, thông báo,
+báo cáo, quản trị, SSO (<code>backend/sang_loc/api/</code>). Dependency <code>Csdl(vai_tro)</code> mở giao dịch với đúng role database cho
+từng endpoint, khai <code>scope=&quot;function&quot;</code> để COMMIT xong mới trả response: commit hỏng thì người dùng không nhận 200.</p>
+<h4>Vì sao chọn</h4>
+<p>Kiểm dữ liệu và tài liệu API tự động. Dependency injection gọn cho mẫu &quot;mỗi endpoint một role database&quot;. Nhẹ hơn Django,
+cùng ngôn ngữ với phần AI.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Django + Django REST framework</td>
+<td>ORM, trang admin, xác thực có sẵn</td>
+<td>ORM và admin đi vòng qua phân quyền database (GRANT theo cột, RLS, đổi role từng giao dịch)</td>
+</tr>
+<tr>
+<td>Flask</td>
+<td>Tối giản, quen thuộc</td>
+<td>Tự ghép kiểm dữ liệu, tài liệu API</td>
+</tr>
+<tr>
+<td>Litestar</td>
+<td>Tương tự FastAPI</td>
+<td>Cộng đồng nhỏ hơn</td>
+</tr>
+<tr>
+<td>NestJS (Node)</td>
+<td>Kiến trúc chặt kiểu Angular</td>
+<td>Khác ngôn ngữ với AI</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Dữ liệu sai trả lỗi 422 rõ ràng, không cần tự viết.</li>
+<li>Đặc tả OpenAPI sinh tự động.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Không có sẵn admin, ORM, migration; phải ghép SQLAlchemy, Alembic.</li>
+<li>Dễ viết sai async: gọi hàm chặn trong <code>async def</code> làm treo cả máy chủ.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao endpoint viết <code>def</code> thường, không <code>async def</code>?</p><p class="dap"><span class="nhan-hd">Đáp</span>Driver psycopg đang dùng ở chế độ đồng bộ. FastAPI tự chạy hàm <code>def</code> trong threadpool nên không chặn vòng lặp sự
+kiện. Muốn async hoàn toàn thì đổi sang psycopg async hoặc asyncpg; chỉ có lợi khi có rất nhiều kết nối cùng chờ I/O.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Nhiều người dùng thì chạy Uvicorn thế nào?</p><p class="dap"><span class="nhan-hd">Đáp</span><code>--workers N</code> hoặc nhiều container sau Caddy. Mỗi tiến trình có pool kết nối riêng nên phải để ý tổng số kết nối
+PostgreSQL; nhiều quá thì đặt PgBouncer ở chế độ transaction. Hệ thống tương thích sẵn, vì role và danh tính người dùng
+đặt bằng <code>SET LOCAL</code> / <code>set_config(…, true)</code>, chỉ sống trong một giao dịch.</p></div>
+</section><section class="cn" id="backend--pydantic-2"><h3><a class="neo" href="#backend--pydantic-2">Pydantic 2</a></h3><h4>Là gì</h4>
+<p>Thư viện kiểm và chuyển đổi dữ liệu theo khai báo kiểu; lõi viết bằng Rust nên nhanh.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Mọi thân request (đặt lịch, phiếu đánh giá, quyết định tuyển dụng…) khai bằng <code>BaseModel</code> kèm ràng buộc: điểm 1 – 10,
+giờ phỏng vấn phải có múi giờ, mỗi buổi tối đa một người chủ trì, phỏng vấn trực tiếp phải có địa điểm. <code>pydantic-settings</code>
+đọc cấu hình từ biến môi trường (<code>backend/sang_loc/cau_hinh.py</code>); khoá bí mật bọc <code>SecretStr</code> để không lộ ra log.</p>
+<h4>Vì sao chọn</h4>
+<p>Đi kèm FastAPI, là chuẩn của hệ sinh thái.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>marshmallow</td>
+<td>Lâu đời</td>
+<td>Không gắn với FastAPI</td>
+</tr>
+<tr>
+<td>msgspec</td>
+<td>Nhanh hơn</td>
+<td>Ít tính năng kiểm phức tạp</td>
+</tr>
+<tr>
+<td>dataclasses + tự kiểm</td>
+<td>Không thêm thư viện</td>
+<td>Tự viết mọi luật kiểm</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Khai một lần: vừa kiểm, vừa chuyển kiểu, vừa sinh tài liệu.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Kiểm ở API không thay được ràng buộc database: đường khác (script, worker, người nối thẳng database) đi vòng qua API.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Đã kiểm ở Pydantic sao còn CHECK và trigger ở database, có trùng không?</p><p class="dap"><span class="nhan-hd">Đáp</span>Cố ý trùng. Pydantic cho thông báo lỗi dễ hiểu; database là hàng rào cuối cho mọi đường. Hai lớp phải khớp nên
+có phép thử so bảng chuyển trạng thái của Python với trigger: 440 cặp trạng thái đơn, 126 cặp trạng thái lịch.</p></div>
+</section><section class="cn" id="backend--sqlalchemy-core-va-psycopg-3"><h3><a class="neo" href="#backend--sqlalchemy-core-va-psycopg-3">SQLAlchemy Core và psycopg 3</a></h3><h4>Là gì</h4>
+<p>SQLAlchemy là bộ công cụ SQL của Python, gồm hai tầng: Core (viết câu SQL, quản lý kết nối và giao dịch) và ORM (ánh xạ
+bảng thành lớp đối tượng). psycopg 3 là driver nói chuyện trực tiếp với PostgreSQL.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Bảng, cột, ràng buộc khai trong <code>db/models/*.py</code>; đó là nguồn của lược đồ để Alembic so. Truy vấn trong API viết SQL tường
+minh qua <code>sa.text(...)</code>. Mọi kết nối đi qua một cửa <code>sang_loc.csdl.giao_dich(role, …)</code>: mở giao dịch, <code>SET LOCAL ROLE</code>,
+ghi danh tính người dùng bằng <code>set_config</code> để chính sách RLS đọc.</p>
+<h4>Vì sao chọn</h4>
+<p>Dùng Core, không dùng ORM, vì nhiều bảng chỉ cấp quyền theo cột. ORM khi <code>INSERT … RETURNING</code> đọc lại mọi cột nên vấp
+quyền. SQL tường minh dễ đối chiếu với chính sách RLS và đọc kế hoạch truy vấn (<code>EXPLAIN</code>).</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQLAlchemy ORM</td>
+<td>Viết nhanh phần thêm / sửa / xoá, tự nạp quan hệ</td>
+<td>Khó thấy SQL sinh ra; vấp GRANT theo cột</td>
+</tr>
+<tr>
+<td>SQLModel</td>
+<td>ORM gộp với Pydantic, cùng tác giả FastAPI</td>
+<td>Vẫn là ORM</td>
+</tr>
+<tr>
+<td>psycopg thuần</td>
+<td>Không thêm lớp</td>
+<td>Không có pool, không có models để Alembic so</td>
+</tr>
+<tr>
+<td>asyncpg</td>
+<td>Async, rất nhanh</td>
+<td>Không dùng chung được với SQLAlchemy đồng bộ</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Kiểm soát hoàn toàn câu SQL.</li>
+<li>Dùng được mọi tính năng riêng của PostgreSQL: RLS, <code>SKIP LOCKED</code>, <code>EXCLUDE</code>, CTE, hàm cửa sổ.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Viết nhiều SQL tay hơn.</li>
+<li>Sai tên cột chỉ lộ lúc chạy; phép thử phải bắt.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Viết SQL tay có bị SQL injection không?</p><p class="dap"><span class="nhan-hd">Đáp</span>Không, vì giá trị luôn đi qua tham số bind (<code>:ten</code>); driver gửi giá trị tách khỏi câu lệnh. Chỗ có ghép chuỗi chỉ
+ghép tên cột do chính code định nghĩa, không bao giờ ghép dữ liệu người dùng gửi lên.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn đổi sang MySQL thì sửa bao nhiêu?</p><p class="dap"><span class="nhan-hd">Đáp</span>Rất nhiều, vì hệ thống dựa vào tính năng riêng của PostgreSQL: RLS, role theo giao dịch, ràng buộc <code>EXCLUDE</code>
+chống trùng lịch, <code>citext</code>, pgvector, trigger PL/pgSQL. Không đáng đổi.</p></div>
+</section><section class="cn" id="backend--alembic"><h3><a class="neo" href="#backend--alembic">Alembic</a></h3><h4>Là gì</h4>
+<p>Công cụ migration cho SQLAlchemy. Mỗi thay đổi lược đồ là một revision có hàm nâng (<code>upgrade</code>) và hạ (<code>downgrade</code>), nối
+tiếp nhau; database ghi lại mình đang ở revision nào.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Database đã cài thì nâng bằng <code>alembic upgrade head</code>; container <code>trien_khai</code> tự chạy mỗi lần cập nhật. Hiện có 19
+revision (0001 tới 0019). Cài mới thì dựng thẳng từ <code>db/sql/</code> (sinh từ models + <code>db/ddl/</code>). Autogenerate chỉ thấy bảng và
+chỉ mục, nên hàm, trigger, RLS, GRANT phải viết tay vào revision và kiểm bằng <code>db/tests/so_dinh_nghia.sql</code>: nâng, hạ,
+nâng lại trên bản sao database thật rồi so toàn bộ định nghĩa với bản dựng mới.</p>
+<h4>Vì sao chọn</h4>
+<p>Đi cùng SQLAlchemy, so được models với database để phát hiện lệch.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flyway / Liquibase</td>
+<td>Viết SQL thuần, không phụ thuộc ngôn ngữ</td>
+<td>Không so được với models Python</td>
+</tr>
+<tr>
+<td>sqitch</td>
+<td>Quản lý phụ thuộc giữa thay đổi</td>
+<td>Ít người dùng</td>
+</tr>
+<tr>
+<td>Script SQL đánh số tay</td>
+<td>Đơn giản</td>
+<td>Không biết database đang ở bản nào</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Biết chính xác database đang ở bản nào; nâng / hạ có thứ tự.</li>
+<li>Revision sinh ra rỗng thì chắc chắn models khớp database.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Không thấy hàm, trigger, RLS, GRANT; phải tự viết và tự kiểm.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Migration hỏng giữa chừng trên database thật thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>PostgreSQL chạy lệnh đổi lược đồ trong giao dịch, hỏng thì quay lui cả revision (MySQL thì không: mỗi lệnh đổi
+lược đồ tự commit). Quy trình vẫn sao lưu trước khi nâng database thật.</p></div>
+</section><section class="cn" id="backend--xac-thuc-jwt-refresh-token-argon2id"><h3><a class="neo" href="#backend--xac-thuc-jwt-refresh-token-argon2id">Xác thực: JWT, refresh token, argon2id</a></h3><h4>Là gì</h4>
+<p>JWT (JSON Web Token) là chuỗi có chữ ký mang thông tin người dùng (ai, vai trò, hạn dùng); máy chủ kiểm chữ ký là tin,
+không phải tra database. Refresh token là chuỗi ngẫu nhiên sống lâu, dùng để xin access token mới. argon2id là hàm băm
+mật khẩu tốn nhiều bộ nhớ, làm việc dò mật khẩu bằng GPU rất đắt.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Access token ký HS256, sống 15 phút, chỉ giữ trong bộ nhớ trình duyệt. Refresh token nằm trong cookie <code>httpOnly</code>,
+<code>SameSite=Strict</code>, chỉ gửi tới <code>/api/xac-thuc</code>; database chỉ lưu bản băm nên thu hồi được (đăng xuất, khoá tài khoản).
+Mật khẩu băm argon2id; tài khoản cũ băm bcrypt vẫn đăng nhập được, cột <code>thuat_toan_bam</code> để nâng dần. Mã:
+<code>backend/sang_loc/bao_mat.py</code>, <code>api/xac_thuc.py</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Kết hợp hai cái lợi: access token không cần tra database ở mỗi request, nhưng vẫn thu hồi được vì access sống ngắn còn
+refresh nằm trong database. argon2id là thuật toán OWASP khuyến nghị đầu tiên cho mật khẩu.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session phía máy chủ (cookie mang mã phiên)</td>
+<td>Thu hồi tức thì, đơn giản</td>
+<td>Mỗi request tra kho phiên; JWT tiện hơn cho app di động sau này</td>
+</tr>
+<tr>
+<td>Keycloak / Auth0</td>
+<td>Không tự viết đăng nhập</td>
+<td>Thêm thành phần, hoặc dữ liệu người dùng ra ngoài</td>
+</tr>
+<tr>
+<td>bcrypt / scrypt / PBKDF2</td>
+<td>bcrypt phổ biến</td>
+<td>bcrypt không tốn bộ nhớ, chỉ đọc 72 byte đầu của mật khẩu</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Token ngắn hạn; cookie <code>httpOnly</code> nên JavaScript không đọc được refresh token.</li>
+<li>Nâng thuật toán băm dần, không bắt ai đổi mật khẩu.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Access token đã phát còn dùng được tới khi hết 15 phút.</li>
+<li>HS256 dùng một khoá chung: ai kiểm được token thì cũng ký được token.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao không lưu token trong localStorage cho tiện?</p><p class="dap"><span class="nhan-hd">Đáp</span>Script nào chạy được trên trang (lỗi XSS) cũng đọc được localStorage. Cookie <code>httpOnly</code> thì JavaScript không đọc
+được, còn <code>SameSite=Strict</code> chặn trang khác gửi kèm cookie (CSRF).</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao HS256 mà không RS256?</p><p class="dap"><span class="nhan-hd">Đáp</span>Chỉ một dịch vụ vừa ký vừa kiểm. RS256 (khoá riêng để ký, khoá công khai để kiểm) cần khi có dịch vụ khác phải
+kiểm token mà không được phép ký, ví dụ khi tách microservice.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Lộ khoá JWT thì xử lý thế nào?</p><p class="dap"><span class="nhan-hd">Đáp</span>Đổi khoá trong <code>.env</code> rồi khởi động lại API: mọi access token cũ hết hiệu lực ngay. Refresh token là chuỗi
+ngẫu nhiên lưu băm trong database, không phụ thuộc khoá JWT, nên người dùng vẫn lấy được token mới. Vì vậy khoá phải dài,
+ngẫu nhiên và chỉ nằm trên máy chủ.</p></div>
+</section><section class="cn" id="backend--dang-nhap-mot-lan-openid-connect"><h3><a class="neo" href="#backend--dang-nhap-mot-lan-openid-connect">Đăng nhập một lần: OpenID Connect</a></h3><h4>Là gì</h4>
+<p>OpenID Connect (OIDC) là lớp danh tính xây trên OAuth 2.0. Người dùng đăng nhập ở Google hoặc Microsoft Entra, ứng dụng
+nhận về ID token (một JWT do nhà cung cấp ký) cho biết email nào đã được xác minh.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Chỉ dành cho nhân viên: khớp email đã xác minh với tài khoản nhân viên đang hoạt động; không tạo tài khoản mới, không mở
+cho ứng viên. Luồng authorization code có PKCE, kiểm <code>state</code>, <code>nonce</code>, <code>iss</code>, <code>aud</code>, <code>exp</code>. Không cấu hình thì tắt. Mã:
+<code>backend/sang_loc/api/sso.py</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Doanh nghiệp đã dùng Google Workspace hoặc Microsoft 365 thì nhân viên không cần thêm mật khẩu, và nghỉ việc thì khoá ở
+một chỗ.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAML 2.0</td>
+<td>Chuẩn cũ của doanh nghiệp lớn</td>
+<td>Dựa trên XML, phức tạp</td>
+</tr>
+<tr>
+<td>Authlib</td>
+<td>Không tự viết luồng OIDC</td>
+<td>Thêm thư viện cho một luồng ngắn</td>
+</tr>
+<tr>
+<td>Keycloak làm trung gian</td>
+<td>Một chỗ nối mọi nhà cung cấp</td>
+<td>Thêm một dịch vụ phải vận hành</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Không giữ mật khẩu nhân viên.</li>
+<li>Token nội bộ cấp sau SSO giống hệt đăng nhập thường, phần còn lại không phải biết.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Tự viết luồng nên phải tự đúng từng chi tiết bảo mật.</li>
+<li>Redirect URI phải khai trùng từng ký tự ở nhà cung cấp.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>SSO gọi Google, có trái nguyên tắc không gọi ra ngoài không?</p><p class="dap"><span class="nhan-hd">Đáp</span>Nguyên tắc là không gửi dữ liệu ứng viên ra ngoài. SSO chỉ trao đổi danh tính nhân viên với nhà cung cấp mà công
+ty đã dùng, và là tuỳ chọn.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao không cho ứng viên đăng nhập bằng Google?</p><p class="dap"><span class="nhan-hd">Đáp</span>Làm được về kỹ thuật. Chưa mở vì ứng viên đã có ứng tuyển nhanh không cần tài khoản; mở cho ứng viên thì phải
+tạo tài khoản từ SSO và gộp với hồ sơ nhập hộ cùng email.</p></div>
+</section><section class="cn" id="backend--hang-doi-viec-bang-bang-postgresql"><h3><a class="neo" href="#backend--hang-doi-viec-bang-bang-postgresql">Hàng đợi việc bằng bảng PostgreSQL</a></h3><h4>Là gì</h4>
+<p>Mẫu thiết kế &quot;hàng đợi trong database&quot;: việc cần làm là một dòng trong bảng. Worker lấy việc bằng
+<code>SELECT … FOR UPDATE SKIP LOCKED</code>: khoá dòng mình lấy và bỏ qua dòng worker khác đang giữ, nên nhiều worker chạy song song
+không lấy trùng việc.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Nộp CV chỉ ghi database rồi trả lời ngay &quot;đã nhận hồ sơ&quot;. Worker nhận tệp, đọc chữ, trích xuất, chấm điểm. Mỗi vị trí chỉ
+một worker chấm tại một lúc nhờ <code>pg_try_advisory_lock</code>. Lỗi thì thử lại tối đa 3 lần; worker chết giữa chừng thì tệp nằm ở
+&quot;đang xử lý&quot; quá hạn sẽ được trả lại hàng đợi (<code>tra_lai_qua_han</code>). Mã: <code>backend/sang_loc/worker/</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Bớt một thành phần (Redis, RabbitMQ) phải vận hành, sao lưu, bảo mật. Việc được tạo trong cùng giao dịch với đơn, nên
+không có đơn mà thiếu việc. Hàng đợi cũng chịu GRANT và RLS như mọi bảng khác.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redis + Celery / RQ</td>
+<td>Phổ biến, có sẵn lịch chạy, thử lại</td>
+<td>Thêm thành phần; việc nằm ngoài giao dịch database</td>
+</tr>
+<tr>
+<td>RabbitMQ</td>
+<td>Định tuyến thông điệp phong phú</td>
+<td>Vận hành phức tạp hơn</td>
+</tr>
+<tr>
+<td>Kafka</td>
+<td>Luồng sự kiện khối lượng rất lớn, phát lại được</td>
+<td>Quá tầm</td>
+</tr>
+<tr>
+<td>Procrastinate, pgmq</td>
+<td>Cùng ý tưởng trên PostgreSQL, có sẵn thử lại</td>
+<td>Thêm thư viện cho việc tự viết được vài chục dòng</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Nhất quán giao dịch; sao lưu cùng database.</li>
+<li>Tăng tải bằng <code>docker compose up --scale worker=N</code>.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Worker phải hỏi định kỳ: có độ trễ nhỏ, tốn truy vấn khi rảnh.</li>
+<li>Thông lượng thấp hơn broker chuyên dụng; bảng cập nhật nhiều cần dọn (vacuum).</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Một ngày 10.000 CV thì hàng đợi có chịu nổi không?</p><p class="dap"><span class="nhan-hd">Đáp</span>10.000 CV một ngày là khoảng 7 CV mỗi phút, rất nhỏ với <code>SKIP LOCKED</code>. Nút cổ chai là đọc tệp, OCR và embedding
+(tốn CPU), không phải hàng đợi; tăng số worker hoặc dùng máy có GPU.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Khi nào nên chuyển sang RabbitMQ hay Kafka?</p><p class="dap"><span class="nhan-hd">Đáp</span>Khi nhiều hệ thống khác cần nghe sự kiện (ví dụ HRM nghe sự kiện trúng tuyển), khi khối lượng vượt sức database,
+hoặc khi worker chạy ở hạ tầng khác không nối được database.</p></div>
+</section><section class="cn" id="backend--thu-hang-doi-trong-database-smtp-va-tep-ics"><h3><a class="neo" href="#backend--thu-hang-doi-trong-database-smtp-va-tep-ics">Thư: hàng đợi trong database, SMTP và tệp .ics</a></h3><h4>Là gì</h4>
+<p>Mẫu &quot;transactional outbox&quot;: thay vì gửi thư ngay, ghi thư vào bảng trong cùng giao dịch với sự kiện; một tiến trình riêng
+đọc bảng và gửi qua SMTP. Tệp <code>.ics</code> (chuẩn iCalendar, RFC 5545) là lời mời lịch mà Outlook / Google Calendar đều đọc.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p><code>core.xep_thu</code> ghi thư vào <code>core.thu_cho_gui</code> cùng giao dịch với sự kiện (nộp đơn, mời phỏng vấn…). Tiến trình <code>gui_thu</code>
+chạy bằng role <code>dis_gui_thu</code>, chỉ thấy hàng đợi thư; thử lại sau 1, 5, 15, 60 phút, tối đa 5 lần. Thư mời phỏng vấn kèm
+<code>.ics</code>, đổi giờ thì tăng <code>SEQUENCE</code> để lịch của người nhận thay sự kiện cũ. Mã: <code>backend/sang_loc/gui_thu/</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Không mất thư khi máy chủ thư lỗi; không gửi thư cho thay đổi đã bị huỷ giao dịch. Role gửi thư tách khỏi role AI vì AI
+không được biết ứng viên là ai. <code>.ics</code> thay cho API lịch nên không phải giữ khoá Google / Microsoft.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gửi SMTP thẳng từ API</td>
+<td>Đơn giản</td>
+<td>Mất thư khi lỗi; có thể gửi cho thay đổi bị huỷ</td>
+</tr>
+<tr>
+<td>SendGrid / Amazon SES (API)</td>
+<td>Thống kê mở thư, tỷ lệ vào hộp thư cao</td>
+<td>Gửi dữ liệu ứng viên cho bên thứ ba; dùng SMTP của chính khách hàng là đủ</td>
+</tr>
+<tr>
+<td>API Google / Outlook Calendar</td>
+<td>Tạo sự kiện thẳng vào lịch</td>
+<td>Phải giữ khoá, phụ thuộc một nhà cung cấp</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Không mất thư, không gửi thư sai.</li>
+<li>Chạy với bất kỳ máy chủ SMTP nào.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Thư đi chậm vài giây so với gửi thẳng.</li>
+<li>Không biết người nhận đã mở thư chưa.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn gửi thêm SMS / Zalo thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Thêm một kênh vào cùng mẫu outbox: bảng hàng đợi có cột kênh, tiến trình gửi riêng cho kênh đó. Vẫn xếp hàng
+trong cùng giao dịch với sự kiện.</p></div>
+</section><section class="cn" id="backend--nhan-cv-tu-hop-thu-imap"><h3><a class="neo" href="#backend--nhan-cv-tu-hop-thu-imap">Nhận CV từ hộp thư: IMAP</a></h3><h4>Là gì</h4>
+<p>IMAP là giao thức đọc hộp thư trên máy chủ thư. Thư viện <code>imaplib</code> có sẵn trong Python.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Worker đọc hộp thư tuyển dụng mỗi 2 phút (nếu đặt <code>SANG_LOC_IMAP_HOST</code>), lấy tệp CV đính kèm đưa vào lô nhập, chuyển thư
+đã đọc sang thư mục khác. Không xoá thư, không trả lời, không ghi người gửi / tiêu đề vào lô hay nhật ký. Mã:
+<code>backend/sang_loc/worker/doc_hop_thu.py</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Doanh nghiệp thật vẫn nhận nhiều CV qua email. IMAP chạy với mọi nhà cung cấp thư.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gmail API / Microsoft Graph</td>
+<td>Đẩy thông báo khi có thư, OAuth</td>
+<td>Gắn với một nhà cung cấp</td>
+</tr>
+<tr>
+<td>Chuyển tiếp thư tới webhook (Mailgun inbound)</td>
+<td>Không phải hỏi định kỳ</td>
+<td>Thư đi qua bên thứ ba</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Chuẩn chung, không phụ thuộc nhà cung cấp.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Hỏi định kỳ, chậm tối đa 2 phút.</li>
+<li>Đăng nhập bằng tên + mật khẩu. Microsoft 365 đã tắt kiểu đăng nhập này cho IMAP; muốn dùng phải thêm OAuth.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Thư rác có đính kèm thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Tệp đi qua cùng cửa kiểm như CV tải lên (chữ ký tệp, dung lượng), rồi vào lô nhập chờ chuyên viên xác nhận; không
+tự thành đơn ứng tuyển.</p></div>
+</section></section><section class="tang t-db" id="co-so-du-lieu"><h2><span class="cham"></span>Cơ sở dữ liệu<span class="dem-tang">3</span></h2><section class="cn" id="co-so-du-lieu--postgresql-18"><h3><a class="neo" href="#co-so-du-lieu--postgresql-18">PostgreSQL 18</a></h3><h4>Là gì</h4>
+<p>Hệ quản trị cơ sở dữ liệu quan hệ mã nguồn mở, mạnh về tính năng và chuẩn SQL; có phần mở rộng (extension) như pgvector.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Giữ toàn bộ dữ liệu trong 5 schema (<code>core</code>, <code>danh_muc</code>, <code>ho_so</code>, <code>tuyen_dung</code>, <code>audit</code>). Ngoài lưu trữ còn gánh: phân
+quyền (role, GRANT, RLS), luật nghiệp vụ (trigger chuyển trạng thái, ràng buộc <code>EXCLUDE</code> chống trùng lịch phỏng vấn), hàng
+đợi việc và thư, vector ngữ nghĩa, nhật ký phân mảnh theo tháng. <code>citext</code> so email không phân biệt hoa thường; <code>unaccent</code>
+tìm kiếm không dấu.</p>
+<h4>Vì sao chọn</h4>
+<p>Có RLS, <code>EXCLUDE</code>, <code>SKIP LOCKED</code>, JSONB, pgvector trong cùng một hệ thống. Chạy đổi lược đồ trong giao dịch. Miễn phí.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MySQL / MariaDB</td>
+<td>Phổ biến ở hosting giá rẻ</td>
+<td>Không có RLS, không có ràng buộc <code>EXCLUDE</code>, đổi lược đồ không trong giao dịch</td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>Có RLS, công cụ tốt</td>
+<td>Bản quyền đắt; vector và hệ sinh thái mã nguồn mở yếu hơn</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>Mạnh nhất cho doanh nghiệp rất lớn</td>
+<td>Rất đắt</td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td>Lưu tài liệu linh hoạt</td>
+<td>Dữ liệu tuyển dụng nhiều quan hệ, cần giao dịch và ràng buộc chặt</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Ràng buộc nghiệp vụ nằm ở database, mọi đường vào đều bị kiểm.</li>
+<li>Một hệ thống thay cho bốn (database, hàng đợi, kho vector, lớp phân quyền).</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Dồn nhiều việc vào database thì database thành điểm nghẽn và điểm hỏng duy nhất.</li>
+<li>Logic trong trigger / hàm khó gỡ lỗi hơn logic trong Python; người mới phải đọc cả SQL.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>CV là dữ liệu bán cấu trúc, sao không dùng MongoDB?</p><p class="dap"><span class="nhan-hd">Đáp</span>Phần bán cấu trúc (thông tin trích xuất) đã có JSONB trong PostgreSQL. Phần còn lại (đơn, tin, lịch, quyết định,
+quyền) quan hệ chặt, cần giao dịch và ràng buộc; đó là sở trường của database quan hệ.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Database chết thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Hiện là một máy, có sao lưu mã hoá kéo ra ngoài và đã thử khôi phục thật. Lên mức cao hơn thì thêm bản sao
+(streaming replication) để chuyển sang khi máy chính hỏng, hoặc dùng PostgreSQL có quản lý trên cloud.</p></div>
+</section><section class="cn" id="co-so-du-lieu--role-grant-theo-cot-va-row-level-security"><h3><a class="neo" href="#co-so-du-lieu--role-grant-theo-cot-va-row-level-security">Role, GRANT theo cột và Row Level Security</a></h3><h4>Là gì</h4>
+<p>Role là tài khoản trong database. GRANT cấp quyền trên bảng, thậm chí trên từng cột. Row Level Security (RLS) là chính
+sách lọc theo từng dòng: cùng một câu <code>SELECT</code>, mỗi người chỉ thấy những dòng chính sách cho phép.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Mỗi giao dịch chạy bằng một role theo vai trò (<code>dis_ung_vien</code>, <code>dis_tuyen_dung</code>, <code>dis_truong_bo_phan</code>, <code>dis_quan_tri</code>,
+<code>dis_dich_vu_ai</code>, <code>dis_gui_thu</code>…). RLS lọc theo người đang đăng nhập và phạm vi phòng ban. Role của dịch vụ AI không đọc
+được cột họ tên, tuổi, giới tính; trích đặc trưng phải qua view khuyết danh <code>ho_so.v_ho_so_khuyet_danh</code>. Khách chưa đăng nhập không có
+quyền trên bảng nào, chỉ đọc hai view công khai. Mã: <code>db/ddl/12_phan_quyen.sql</code>, <code>13_rls.sql</code>; 37 phép thử trong
+<code>db/tests/kiem_thu_rls.sql</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Code có thể quên một dòng <code>if</code>; database thì không. Phép thử đã bắt được lỗi thật: khoá ngoại không chịu RLS (đoán mã CV
+là nộp hộ được người khác), ứng viên có quyền sửa cột trạng thái để rút đơn thì về lý thuyết tự đặt được &quot;trúng tuyển&quot;;
+chỉ trigger theo role mới chặn được.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kiểm quyền ở tầng ứng dụng (middleware, Casbin, OPA)</td>
+<td>Dễ đọc, dễ gỡ lỗi</td>
+<td>Đường nào đi vòng qua code là lọt</td>
+</tr>
+<tr>
+<td>Mỗi vai trò một view</td>
+<td>Đơn giản</td>
+<td>Không lọc theo người đang đăng nhập</td>
+</tr>
+<tr>
+<td>Mỗi khách hàng một database</td>
+<td>Cách ly tuyệt đối</td>
+<td>Chỉ hợp khi bán cho nhiều công ty</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Phân quyền đúng cho mọi đường vào: API, worker, script, người nối thẳng database.</li>
+<li>Tách người với máy: role của AI không đọc được cột danh tính, dù code AI có lỗi.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Mỗi bảng mới phải nhớ thêm GRANT và chính sách RLS, nếu không không role nào đọc được.</li>
+<li>Chính sách RLS chạy trên mọi truy vấn, viết không khéo thì chậm.</li>
+<li>Khó gỡ lỗi: thiếu quyền thường hiện ra thành &quot;không có dòng nào&quot; thay vì báo lỗi.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>RLS có làm chậm không?</p><p class="dap"><span class="nhan-hd">Đáp</span>Có tốn thêm, nên có phép thử hiệu năng: bảng xếp hạng 1.000 hồ sơ dưới RLS phải dưới 2 giây. Lần đầu đo mất 11
+giây; phải sửa mới đạt.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn nhiều công ty dùng chung một hệ thống (SaaS)?</p><p class="dap"><span class="nhan-hd">Đáp</span>RLS chính là công cụ cho việc này: thêm cột công ty vào các bảng và điều kiện công ty vào chính sách. Hệ thống đã
+có cơ chế giống vậy ở mức phòng ban (vai trò có phạm vi phòng ban).</p></div>
+</section><section class="cn" id="co-so-du-lieu--pgvector-0-8"><h3><a class="neo" href="#co-so-du-lieu--pgvector-0-8">pgvector 0.8</a></h3><h4>Là gì</h4>
+<p>Phần mở rộng của PostgreSQL thêm kiểu dữ liệu vector và phép tìm &quot;gần nhất&quot; (cosine, khoảng cách Euclid). Chỉ mục HNSW giúp
+tìm nhanh trong rất nhiều vector.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Lưu vector 768 chiều của kỹ năng (<code>danh_muc.vector_ky_nang</code>) và của CV đã che danh tính (<code>ho_so.vector_ho_so</code>), có chỉ mục
+HNSW theo cosine. Dùng để khớp kỹ năng theo nghĩa (&quot;quản trị CSDL&quot; gần &quot;database administration&quot;). Mã:
+<code>db/ddl/15_pgvector_tuy_chon.sql</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Vector nằm cạnh dữ liệu: cùng giao dịch, cùng sao lưu, cùng phân quyền. Không gửi dữ liệu ứng viên cho dịch vụ vector
+bên ngoài.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qdrant / Milvus / Weaviate</td>
+<td>Chuyên vector, nhanh hơn ở hàng chục triệu vector</td>
+<td>Thêm dịch vụ; tách khỏi phân quyền database</td>
+</tr>
+<tr>
+<td>Pinecone</td>
+<td>Có quản lý, không phải vận hành</td>
+<td>Dữ liệu ra ngoài</td>
+</tr>
+<tr>
+<td>Elasticsearch / OpenSearch</td>
+<td>Gộp tìm từ khoá và tìm vector</td>
+<td>Nặng, thêm cụm máy</td>
+</tr>
+<tr>
+<td>FAISS</td>
+<td>Thư viện tìm vector rất nhanh trong bộ nhớ</td>
+<td>Không bền vững, không phân quyền</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Không thêm thành phần; truy vấn vector kết hợp được với SQL thường.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Ở quy mô hàng chục triệu vector, kém hệ thống chuyên dụng.</li>
+<li>Bảng vector do superuser tạo nên cần quyền và chính sách riêng.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Có 1 triệu CV thì pgvector còn ổn không?</p><p class="dap"><span class="nhan-hd">Đáp</span>1 triệu vector 768 chiều là khoảng 3 GB dữ liệu (chưa kể chỉ mục), HNSW vẫn chạy tốt trên một máy. Tới hàng chục triệu, hoặc cần
+tìm vector rất nhiều mỗi giây, mới cân nhắc Qdrant hay Milvus.</p></div>
+</section></section><section class="tang t-ai" id="ai-chay-tai-cho"><h2><span class="cham"></span>AI (chạy tại chỗ)<span class="dem-tang">6</span></h2><section class="cn" id="ai-chay-tai-cho--doc-pdf-bang-pdfium-docx-bang-python-docx"><h3><a class="neo" href="#ai-chay-tai-cho--doc-pdf-bang-pdfium-docx-bang-python-docx">Đọc PDF bằng PDFium, DOCX bằng python-docx</a></h3><h4>Là gì</h4>
+<p>PDFium là thư viện đọc PDF của Google (dùng trong Chrome); <code>pypdfium2</code> là bản gọi từ Python. <code>python-docx</code> đọc tệp Word.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Lấy lớp chữ của CV PDF và DOCX. PDF không có lớp chữ (bản scan) thì chuyển trang thành ảnh cho Tesseract. Mã:
+<code>backend/sang_loc/ai/doc_van_ban.py</code>.</p>
+<h4>Vì sao chọn</h4>
+<p>Lý do thật, tìm ra khi chạy: pypdf chèn dấu cách quanh chữ có dấu với PDF xuất từ trình duyệt / Canva (&quot;Kinh nghi ệ m&quot;),
+làm mọi CV PDF tiếng Việt bị chấm như CV trống. PDFium đọc đúng. Có phép thử giữ lỗi này không quay lại
+(<code>tests/test_doc_van_ban.py</code>).</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pypdf</td>
+<td>Thuần Python, nhẹ</td>
+<td>Lỗi dấu cách với chữ tiếng Việt có dấu</td>
+</tr>
+<tr>
+<td>pdfplumber / pdfminer.six</td>
+<td>Lấy được vị trí chữ, bảng</td>
+<td>Chậm hơn</td>
+</tr>
+<tr>
+<td>PyMuPDF</td>
+<td>Nhanh, nhiều tính năng</td>
+<td>Giấy phép AGPL, ràng buộc khi phát hành phần mềm đóng</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Đọc đúng tiếng Việt, nhanh, giấy phép thoáng.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Chỉ lấy chữ theo thứ tự trong tệp; CV hai cột có thể trộn thứ tự dòng.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>CV hai cột bị trộn chữ thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Bộ trích chia khối theo tiêu đề nên chịu được phần nào. Muốn tốt hơn thì dùng mô hình phân tích bố cục trang
+(layout analysis) chạy tại chỗ trước khi trích; đó là một bước thêm vào trước, không phải đổi kiến trúc.</p></div>
+</section><section class="cn" id="ai-chay-tai-cho--ocr-tesseract-5"><h3><a class="neo" href="#ai-chay-tai-cho--ocr-tesseract-5">OCR: Tesseract 5</a></h3><h4>Là gì</h4>
+<p>Phần mềm nhận dạng chữ trong ảnh (OCR) mã nguồn mở, có gói ngôn ngữ tiếng Việt.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Đọc CV dạng ảnh hoặc bản scan, ngôn ngữ <code>vie+eng</code>. Gọi bằng tiến trình con, ảnh truyền qua stdin, có giới hạn thời gian.
+Phiên bản OCR được ghi vào bảng phiên bản mô hình như mọi mô hình khác.</p>
+<h4>Vì sao chọn</h4>
+<p>Chạy trên CPU, ổn định, có tiếng Việt, cài bằng một gói hệ điều hành.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VietOCR</td>
+<td>Mô hình riêng cho tiếng Việt, chính xác hơn</td>
+<td>Chỉ nhận dạng dòng, cần thêm bước tìm vùng chữ; nhanh khi có GPU</td>
+</tr>
+<tr>
+<td>PaddleOCR / EasyOCR</td>
+<td>Học sâu, tốt với ảnh chụp</td>
+<td>Nặng hơn, nên có GPU</td>
+</tr>
+<tr>
+<td>Google Vision / Azure OCR</td>
+<td>Chính xác cao</td>
+<td>Gửi CV ra ngoài, trái nguyên tắc dữ liệu</td>
+</tr>
+<tr>
+<td>Mô hình thị giác ngôn ngữ (Qwen2.5-VL)</td>
+<td>Hiểu cả bố cục</td>
+<td>Cần GPU; dự án chỉ dùng ngoại tuyến để đọc CV thật lúc dựng dữ liệu</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Nhẹ, không cần GPU.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Kém với ảnh chụp nghiêng, mờ, nền màu, bố cục phức tạp.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn OCR tốt hơn thì làm sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Thay bằng VietOCR hoặc PaddleOCR trên máy có GPU. Kiến trúc đã chừa chỗ: OCR là một loại trong bảng phiên bản mô
+hình, nên chạy song song bản mới, so kết quả rồi bật bằng một câu <code>UPDATE</code>.</p></div>
+</section><section class="cn" id="ai-chay-tai-cho--embedding-multilingual-e5-base"><h3><a class="neo" href="#ai-chay-tai-cho--embedding-multilingual-e5-base">Embedding: multilingual-e5-base</a></h3><h4>Là gì</h4>
+<p>Mô hình biến một đoạn chữ thành vector 768 số sao cho các câu cùng nghĩa có vector gần nhau, kể cả khác ngôn ngữ. Chạy qua
+thư viện <code>sentence-transformers</code> trên <code>torch</code> bản CPU.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Sinh vector cho kỹ năng, CV đã che danh tính và mô tả công việc. Hai kỹ năng được coi là khớp theo nghĩa khi độ tương
+đồng cosine từ 0,919 trở lên (ngưỡng chọn theo dữ liệu). Độ tương đồng CV với mô tả tin là một đặc trưng của mô hình xếp
+hạng.</p>
+<h4>Vì sao chọn</h4>
+<p>Hiểu được cả tiếng Việt lẫn tiếng Anh (CV thật trộn hai thứ tiếng), cỡ vừa nên chạy được trên CPU, giấy phép thoáng.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bge-m3</td>
+<td>Đa ngôn ngữ, đọc được văn bản dài hơn</td>
+<td>Nặng hơn, vector 1024 chiều</td>
+</tr>
+<tr>
+<td>PhoBERT</td>
+<td>Mạnh cho tiếng Việt</td>
+<td>Chỉ tiếng Việt, không phải mô hình embedding câu sẵn</td>
+</tr>
+<tr>
+<td>OpenAI text-embedding-3</td>
+<td>Chất lượng cao</td>
+<td>Gửi CV ra ngoài, tốn tiền theo lượt</td>
+</tr>
+<tr>
+<td>TF-IDF / từ khoá</td>
+<td>Rất nhanh</td>
+<td>Không hiểu từ đồng nghĩa, không hiểu khác ngôn ngữ</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Đối sánh theo nghĩa và qua hai ngôn ngữ.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Image worker nặng vì kèm torch (nên image <code>api</code> tách riêng, không có torch).</li>
+<li>Ngưỡng 0,919 gắn với đúng mô hình này; đổi mô hình là phải chọn lại ngưỡng.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn đổi sang bge-m3 thì phải làm gì?</p><p class="dap"><span class="nhan-hd">Đáp</span>Ba việc: tính lại vector cho toàn bộ kỹ năng và CV; đổi cột <code>vector(768)</code> thành <code>vector(1024)</code> bằng một
+migration; chọn lại ngưỡng khớp trên tập kiểm tra. Phiên bản embedding được ghi trong bảng phiên bản mô hình nên chạy thử
+song song được trước khi bật.</p></div>
+</section><section class="cn" id="ai-chay-tai-cho--xep-hang-lightgbm-lambdarank"><h3><a class="neo" href="#ai-chay-tai-cho--xep-hang-lightgbm-lambdarank">Xếp hạng: LightGBM lambdarank</a></h3><h4>Là gì</h4>
+<p>LightGBM là thư viện cây quyết định tăng cường (gradient boosting) của Microsoft. Chế độ <code>lambdarank</code> không học &quot;điểm
+tuyệt đối&quot; mà học <strong>thứ tự</strong>: trong cùng một tin, hồ sơ phù hợp hơn phải đứng trên, tối ưu trực tiếp thước đo NDCG.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Chấm cột &quot;gợi ý của mô hình&quot; bên cạnh cột công thức trọng số (cột chính). 21 đặc trưng: kỹ năng khớp / thiếu, khớp qua
+đồng nghĩa và qua nghĩa, tỷ lệ số năm so với yêu cầu, bậc học, ngoại ngữ, điểm công thức, độ tương đồng CV với tin. Cố ý
+bỏ số năm thô và số kỹ năng thô vì tương quan với tuổi và CV nhồi từ khoá. Giải thích điểm lấy từ
+<code>predict(…, pred_contrib=True)</code>: đóng góp của từng đặc trưng vào điểm. Mô hình chỉ được bật làm cột chính khi qua cổng
+thăng cấp (độ chính xác, thiên lệch, tốc độ).</p>
+<h4>Vì sao chọn</h4>
+<p>Học được từ vài trăm mẫu, chạy CPU dưới 5 ms một hồ sơ, và phân rã được điểm thành đóng góp từng đặc trưng; đó là điều
+kiện để giải thích cho chuyên viên vì sao hồ sơ được điểm đó.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XGBoost / CatBoost (chế độ xếp hạng)</td>
+<td>Tương đương</td>
+<td>Không hơn rõ ràng; LightGBM nhanh hơn khi huấn luyện</td>
+</tr>
+<tr>
+<td>Hồi quy logistic</td>
+<td>Đơn giản, dễ giải thích nhất</td>
+<td>Không bắt được tương tác giữa đặc trưng</td>
+</tr>
+<tr>
+<td>Cross-encoder / mạng nơ-ron xếp hạng</td>
+<td>Đọc thẳng văn bản, có thể chính xác hơn</td>
+<td>Cần nhiều dữ liệu và GPU, khó giải thích</td>
+</tr>
+<tr>
+<td>Cho LLM chấm điểm</td>
+<td>Hiểu ngữ cảnh tốt</td>
+<td>Chậm, tốn, không ổn định giữa các lần, khó kiểm thiên lệch, dữ liệu phải ra ngoài hoặc cần GPU</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Nhanh, nhẹ, giải thích được từng điểm.</li>
+<li>Có cổng thăng cấp: mô hình kém công bằng hơn công thức thì không được bật.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Chỉ tốt bằng đặc trưng; bộ trích đọc sai thì mô hình chấm sai.</li>
+<li>Nhãn huấn luyện do LLM gán trên dữ liệu tổng hợp; nhãn người mới có ít. Hiện mô hình mới qua 3/6 điều kiện nên chưa
+được bật làm cột chính.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Mô hình chưa qua cổng thì làm ra để làm gì?</p><p class="dap"><span class="nhan-hd">Đáp</span>Đó chính là thiết kế: hai cách chấm chạy song song, chỉ thăng cấp khi đạt cả độ chính xác lẫn công bằng. Mô hình
+đã hơn công thức (+0,117 NDCG@20) nhưng trượt điều kiện thiên lệch nhóm tuổi và CV tiếng Anh, nên hệ thống giữ công thức.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn mô hình tự học từ quyết định của chuyên viên?</p><p class="dap"><span class="nhan-hd">Đáp</span>Dữ liệu đã được ghi: báo sai kết quả, bản sửa thông tin, quyết định tuyển dụng. Học từ đó được, nhưng có rủi ro
+học luôn thiên kiến của người, nên mọi bản huấn luyện lại vẫn phải qua cùng cổng đo thiên lệch trước khi bật.</p></div>
+</section><section class="cn" id="ai-chay-tai-cho--trich-xuat-tu-dien-va-bieu-thuc-chinh-quy"><h3><a class="neo" href="#ai-chay-tai-cho--trich-xuat-tu-dien-va-bieu-thuc-chinh-quy">Trích xuất: từ điển và biểu thức chính quy</a></h3><h4>Là gì</h4>
+<p>Trích thông tin bằng luật: so văn bản với danh mục kỹ năng và từ đồng nghĩa; dùng biểu thức chính quy (regex) bắt mốc thời
+gian, bậc học, chứng chỉ, email, số điện thoại.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Chia CV thành khối theo tiêu đề (kinh nghiệm, học vấn…), khớp 564 kỹ năng / 782 từ đồng nghĩa, bắt mốc như <code>Jan 2020</code>,
+<code>06/2021</code>, <code>T6.2021</code>, <code>Hiện tại</code>. Mỗi trường có độ tin cậy; dưới 0,75 thì gắn cờ &quot;cần kiểm tra tay&quot;, không loại. Kỹ năng lạ
+ghi lại để quản trị duyệt vào danh mục. Ứng viên xem và sửa được thông tin đọc ra trước khi nộp.</p>
+<h4>Vì sao chọn</h4>
+<p>Giải thích được từng kết quả (&quot;thấy chữ Docker ở dòng này&quot;), biết chỗ nào không chắc, nhanh, không gọi ra ngoài. Đo trên
+văn bản tổng hợp: số năm đúng 89,8%, bậc học 89,6%; trên CV tiếng Anh thật trích được số năm 93,3%.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mô hình nhận dạng thực thể (NER: PhoBERT, underthesea)</td>
+<td>Tổng quát hơn, nhận được chức danh, tên công ty</td>
+<td>Cần dữ liệu gán nhãn tiếng Việt cho CV, chưa có</td>
+</tr>
+<tr>
+<td>LLM trích xuất (chạy tại chỗ)</td>
+<td>Hiểu CV trình bày lạ</td>
+<td>Cần GPU, chậm, đôi khi bịa thông tin</td>
+</tr>
+<tr>
+<td>Dịch vụ đọc CV thương mại (Affinda, Textkernel)</td>
+<td>Chính xác, nhiều ngôn ngữ</td>
+<td>Gửi CV ra ngoài, tốn tiền</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Minh bạch, nhanh, sửa được bằng cách thêm luật hoặc thêm từ vào danh mục.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Đọc sai với CV trình bày lạ; chưa nhận dạng chức danh, tên công ty.</li>
+<li>Độ đo kỹ năng 98,3% là lạc quan vì chấm bằng cùng danh mục.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao không dùng LLM để trích xuất cho chính xác?</p><p class="dap"><span class="nhan-hd">Đáp</span>Có thể thêm như một bước phụ: chỉ chạy LLM tại chỗ (Ollama + Qwen) cho hồ sơ bị cờ &quot;cần kiểm tra tay&quot;, kết quả
+vẫn để người xác nhận. Không đưa vào luồng chính vì cần GPU, chậm và có thể bịa; dữ liệu cũng không được gửi ra ngoài.</p></div>
+</section><section class="cn" id="ai-chay-tai-cho--llm-ngoai-tuyen-ollama-va-qwen-chi-de-dung-du-lieu"><h3><a class="neo" href="#ai-chay-tai-cho--llm-ngoai-tuyen-ollama-va-qwen-chi-de-dung-du-lieu">LLM ngoại tuyến: Ollama và Qwen (chỉ để dựng dữ liệu)</a></h3><h4>Là gì</h4>
+<p>Ollama là công cụ chạy mô hình ngôn ngữ lớn trên máy của mình. Qwen là họ mô hình mở của Alibaba.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p><strong>Không chạy lúc vận hành.</strong> Chỉ dùng khi dựng dữ liệu huấn luyện: <code>qwen3:8b</code> trên laptop RTX 4060 đề xuất kỹ năng cho
+danh mục (code lọc chống bịa: kỹ năng phải có nguyên văn trong tin) và viết văn cho CV tổng hợp; <code>qwen3:14b</code> trên Kaggle
+(2 × T4) gán nhãn 0 – 4 cho cặp CV – tin; <code>qwen2.5vl:7b</code> đọc ảnh CV thật, che danh tính trong bộ nhớ trước khi ghi đĩa.</p>
+<h4>Vì sao chọn</h4>
+<p>Không có tập dữ liệu CV tiếng Việt có nhãn. Chạy tại chỗ nên CV thật không rời máy; miễn phí; tái lập được
+(<code>temperature 0</code>).</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API Claude / GPT</td>
+<td>Chất lượng cao hơn</td>
+<td>Không gửi CV thật ra ngoài; tốn tiền với hàng nghìn cặp</td>
+</tr>
+<tr>
+<td>Thuê người gán nhãn</td>
+<td>Nhãn thật của người</td>
+<td>Không có kinh phí, không có chuyên gia tuyển dụng</td>
+</tr>
+<tr>
+<td>vLLM</td>
+<td>Thông lượng cao hơn Ollama</td>
+<td>Cài đặt phức tạp hơn cho một laptop</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Có dữ liệu huấn luyện khi không có dữ liệu thật.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Mô hình học theo nhãn của LLM, không phải của người tuyển dụng; đồng thuận đo được (kappa 0,842) là giữa hai mô hình.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Đã có LLM sao không dùng luôn lúc vận hành?</p><p class="dap"><span class="nhan-hd">Đáp</span>Bốn lý do: dữ liệu cá nhân phải ở lại máy chủ, chi phí GPU, kết quả không ổn định giữa các lần, và khó giải thích
+từng điểm. LLM hợp với việc ngoại tuyến có người kiểm lại.</p></div>
+</section></section><section class="tang t-tl" id="trien-khai-va-van-hanh"><h2><span class="cham"></span>Triển khai và vận hành<span class="dem-tang">3</span></h2><section class="cn" id="trien-khai-va-van-hanh--docker-va-docker-compose"><h3><a class="neo" href="#trien-khai-va-van-hanh--docker-va-docker-compose">Docker và Docker Compose</a></h3><h4>Là gì</h4>
+<p>Docker đóng gói ứng dụng cùng mọi thứ nó cần thành image, chạy thành container cách ly. Compose khai nhiều container và
+quan hệ giữa chúng trong một tệp, dựng cả hệ thống bằng một lệnh.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>7 dịch vụ trong <code>compose.yaml</code>: <code>db</code> (PostgreSQL + pgvector, không mở cổng ra ngoài), <code>trien_khai</code> (chạy một lần: cài
+mới hoặc nâng database, nạp danh mục kỹ năng, đăng ký mô hình), <code>api</code>, <code>worker</code>, <code>gui_thu</code>, <code>web</code> (Caddy), <code>mailpit</code> (hộp
+thư giả). <code>deploy/Dockerfile</code> nhiều target: image <code>api</code> không có torch nên nhẹ, image <code>worker</code> có Tesseract và mô hình.
+<code>api</code>, <code>worker</code>, <code>gui_thu</code>, <code>web</code> chạy với hệ thống tệp chỉ đọc.</p>
+<h4>Vì sao chọn</h4>
+<p>Một lệnh <code>docker compose up -d --build</code> là có cả hệ thống, giống nhau trên máy dev và máy chủ. Cập nhật chỉ cần chép code
+mới và chạy lại lệnh đó.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kubernetes</td>
+<td>Nhiều máy, tự co giãn, tự hồi phục</td>
+<td>Quá phức tạp cho một máy chủ</td>
+</tr>
+<tr>
+<td>Docker Swarm</td>
+<td>Nhiều máy, cú pháp gần Compose</td>
+<td>Ít được phát triển tiếp</td>
+</tr>
+<tr>
+<td>Cài thẳng lên máy (venv + systemd)</td>
+<td>Không cần Docker</td>
+<td>Khó tái lập, dễ lệch phiên bản</td>
+</tr>
+<tr>
+<td>PaaS (Render, Railway…)</td>
+<td>Không quản lý máy chủ</td>
+<td>Dữ liệu ở nước ngoài, khó với pgvector + RLS + worker nặng</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Tái lập được; thêm worker bằng <code>--scale worker=N</code>.</li>
+<li>Mỗi dịch vụ một image tối thiểu cho việc của nó.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Chỉ trên một máy: máy hỏng là dừng.</li>
+<li>Image worker lớn vì torch.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn lên Kubernetes thì đổi những gì?</p><p class="dap"><span class="nhan-hd">Đáp</span><code>api</code>, <code>worker</code>, <code>gui_thu</code>, <code>web</code> không giữ trạng thái nên chuyển thẳng thành Deployment. Phải đổi hai thứ: tệp
+CV đang trên volume chung, chuyển sang kho đối tượng (S3 / MinIO), vì <code>luu_tru.py</code> đã tách lớp lưu tệp với ba hàm
+<code>luu</code> / <code>doc</code> / <code>xoa</code>; và database nên dùng PostgreSQL có quản lý hoặc operator, kiểm hỗ trợ pgvector và quyền tạo role.</p></div>
+</section><section class="cn" id="trien-khai-va-van-hanh--systemd-va-tailscale-funnel"><h3><a class="neo" href="#trien-khai-va-van-hanh--systemd-va-tailscale-funnel">systemd và Tailscale Funnel</a></h3><h4>Là gì</h4>
+<p>systemd là trình quản lý dịch vụ của Linux: tự chạy dịch vụ khi bật máy, đúng thứ tự. Tailscale là mạng riêng ảo dựa trên
+WireGuard; Funnel mở một dịch vụ trong mạng đó ra internet qua địa chỉ HTTPS của Tailscale.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p>Unit <code>sang-loc-cv</code> trên máy chủ Ubuntu (devbox) tự dựng stack khi bật máy. Funnel công khai bản trình diễn mà không cần IP
+tĩnh, không mở cổng router; Mailpit chỉ xem được trong mạng Tailscale.</p>
+<h4>Vì sao chọn</h4>
+<p>Máy chủ đặt ở nhà, sau router, không có IP tĩnh hay tên miền. Funnel giải quyết mà không phải cấu hình mạng.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloudflare Tunnel</td>
+<td>Tương tự, kèm chống DDoS, dùng tên miền riêng</td>
+<td>Cần tên miền</td>
+</tr>
+<tr>
+<td>ngrok</td>
+<td>Dựng nhanh</td>
+<td>Bản miễn phí đổi địa chỉ, giới hạn</td>
+</tr>
+<tr>
+<td>VPS có IP công khai + tên miền</td>
+<td>Cách triển khai thật</td>
+<td>Tốn tiền; dữ liệu trình diễn không cần</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Không mở cổng nào trên router; HTTPS sẵn.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Phụ thuộc dịch vụ Tailscale; tên miền là của Tailscale.</li>
+<li>Máy chủ một ổ đĩa, không UPS.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Triển khai thật cho doanh nghiệp thì sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Máy chủ của doanh nghiệp (hoặc VPS đặt tại Việt Nam) có tên miền; Caddy tự xin chứng chỉ HTTPS; bỏ Funnel. Chuyển
+dữ liệu cá nhân ra nước ngoài có thủ tục riêng theo luật dữ liệu cá nhân, nên ưu tiên máy chủ trong nước.</p></div>
+</section><section class="cn" id="trien-khai-va-van-hanh--sao-luu-pg-dump-va-gpg"><h3><a class="neo" href="#trien-khai-va-van-hanh--sao-luu-pg-dump-va-gpg">Sao lưu: pg_dump và gpg</a></h3><h4>Là gì</h4>
+<p><code>pg_dump</code> xuất database thành một tệp (sao lưu logic); <code>pg_restore</code> dựng lại. gpg mã hoá tệp bằng AES256.</p>
+<h4>Làm gì trong hệ thống</h4>
+<p><code>deploy/sao_luu.sh</code> chạy <code>pg_dump</code> bằng role <code>dis_sao_luu</code> (có <code>BYPASSRLS</code>, vì role đọc mọi dữ liệu vẫn bị RLS lọc), gói
+cả volume tệp CV và số đếm từng bảng, mã hoá gpg. Task Scheduler trên Windows kéo về ổ E, giữ 30 bản. <code>khoi_phuc.sh --kiem</code> dựng bản sao lưu vào PostgreSQL tạm rồi so số đếm; đã khôi phục thật trên một stack thử.</p>
+<h4>Vì sao chọn</h4>
+<p>Đơn giản, đủ cho dữ liệu cỡ này, sao lưu nằm ngoài máy chủ và đã mã hoá.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pgBackRest / Barman + lưu WAL</td>
+<td>Khôi phục tới từng thời điểm, sao lưu tăng dần</td>
+<td>Cấu hình phức tạp hơn</td>
+</tr>
+<tr>
+<td>Snapshot ổ đĩa / volume</td>
+<td>Nhanh</td>
+<td>Có thể chụp lúc database đang ghi dở</td>
+</tr>
+<tr>
+<td>Sao lưu có quản lý của cloud</td>
+<td>Không phải tự lo</td>
+<td>Chưa dùng cloud</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Bản sao lưu đã được thử khôi phục, không chỉ &quot;có tệp&quot;.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Mất dữ liệu từ lần sao lưu gần nhất tới lúc hỏng; chưa khôi phục được tới từng thời điểm.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Cần không mất dữ liệu quá 5 phút thì làm sao?</p><p class="dap"><span class="nhan-hd">Đáp</span>Bật lưu WAL liên tục (pgBackRest hoặc Barman) để khôi phục tới từng thời điểm, cộng một bản sao streaming
+replication để chuyển sang khi máy chính hỏng.</p></div>
+</section></section><section class="tang t-tl" id="kiem-thu"><h2><span class="cham"></span>Kiểm thử<span class="dem-tang">1</span></h2><section class="cn" id="kiem-thu--pytest-vitest-playwright-va-kich-ban-sql"><h3><a class="neo" href="#kiem-thu--pytest-vitest-playwright-va-kich-ban-sql">pytest, Vitest, Playwright và kịch bản SQL</a></h3><h4>Là gì</h4>
+<p>pytest là khung kiểm thử của Python. Vitest là khung kiểm thử cho mã Vite / TypeScript. Playwright điều khiển trình duyệt
+thật để chạy kịch bản như người dùng. Kịch bản SQL kiểm thẳng phân quyền trong database.</p>
+<h4>Làm gì trong hệ thống</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Lớp</th>
+<th>Công cụ</th>
+<th>Kiểm gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phân quyền database</td>
+<td><code>db/tests/kiem_thu_rls.sql</code> (37 phép thử)</td>
+<td>Mọi ranh giới RLS / GRANT / trigger, đóng vai từng role</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>pytest + httpx trên database thử <code>sang_loc_cv_thu</code></td>
+<td>Luồng nghiệp vụ, worker, máy trạng thái khớp trigger, thư, phỏng vấn</td>
+</tr>
+<tr>
+<td>Giao diện</td>
+<td>Vitest</td>
+<td>Chia trọng số, nhãn trạng thái, làm mới phiên, giờ phỏng vấn</td>
+</tr>
+<tr>
+<td>Đầu-cuối</td>
+<td>Playwright trên stack Docker</td>
+<td>Tạo tin tới báo cáo, trên trình duyệt thật, kèm ảnh chụp</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td><code>db/tests/so_dinh_nghia.sql</code></td>
+<td>Nâng, hạ, nâng lại rồi so định nghĩa</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Vì sao chọn</h4>
+<p>Mỗi lớp bắt một loại lỗi khác. Phép thử phân quyền bắt lỗ hổng mà phép thử API không thấy; phép thử đầu-cuối bắt lỗi chỉ
+có trên pgvector thật trong Docker.</p>
+<h4>Phương án thay thế</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Hơn ở đâu</th>
+<th>Vì sao chưa chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jest</td>
+<td>Phổ biến lâu năm</td>
+<td>Vitest dùng chung cấu hình Vite, nhanh hơn</td>
+</tr>
+<tr>
+<td>Cypress</td>
+<td>Giao diện gỡ lỗi đẹp</td>
+<td>Playwright chạy nhiều trình duyệt, nhanh hơn trong CI</td>
+</tr>
+<tr>
+<td>pgTAP</td>
+<td>Khung kiểm thử chuẩn cho PostgreSQL</td>
+<td>Kịch bản SQL thuần đủ dùng, không cài thêm</td>
+</tr>
+</tbody>
+</table></div>
+<div class="my"><div class="manh"><h4>Điểm mạnh</h4><ul>
+<li>Có phép thử ở đúng tầng chứa luật (database), không chỉ ở API.</li>
+</ul></div><div class="yeu"><h4>Điểm yếu</h4><ul>
+<li>Chưa chạy tự động trên mỗi lần đẩy mã (CI); đang chạy tay.</li>
+<li>Phép thử đầu-cuối ghi dữ liệu vào stack dev, phải chạy riêng.</li>
+</ul></div></div>
+<h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Có CI / CD không?</p><p class="dap"><span class="nhan-hd">Đáp</span>Chưa. Bước tiếp theo là GitHub Actions: dựng PostgreSQL trong container dịch vụ, chạy kịch bản SQL, pytest,
+Vitest, <code>tsc</code>; phép thử đầu-cuối chạy trước khi phát hành.</p></div>
+</section></section><section class="tang t-tl" id="thu-vien-va-cong-cu-phu"><h2><span class="cham"></span>Thư viện và công cụ phụ<span class="dem-tang">1</span></h2><section class="cn" id="thu-vien-va-cong-cu-phu--cac-thu-vien-nho"><h3><a class="neo" href="#thu-vien-va-cong-cu-phu--cac-thu-vien-nho">Các thư viện nhỏ</a></h3><h4>Là gì</h4>
+<div class="bang"><table>
+<thead>
+<tr>
+<th>Thư viện / công cụ</th>
+<th>Việc trong hệ thống</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>uvloop, httptools</td>
+<td>Vòng lặp sự kiện và bộ đọc HTTP nhanh cho Uvicorn</td>
+</tr>
+<tr>
+<td>email-validator</td>
+<td>Kiểm định dạng email trong Pydantic</td>
+</tr>
+<tr>
+<td>python-multipart</td>
+<td>Nhận tệp tải lên (CV) qua form</td>
+</tr>
+<tr>
+<td>Pillow</td>
+<td>Đọc và xử lý ảnh (dùng trong công cụ dựng dữ liệu từ ảnh CV thật)</td>
+</tr>
+<tr>
+<td>NumPy</td>
+<td>Tính toán vector, đặc trưng</td>
+</tr>
+<tr>
+<td>Mailpit 1.31</td>
+<td>Hộp thư giả trên máy dev / trình diễn: bắt mọi thư, không thư nào ra ngoài</td>
+</tr>
+<tr>
+<td>Ghi <code>.xlsx</code> bằng <code>zipfile</code></td>
+<td>Xuất báo cáo Excel tự viết, không thêm thư viện cho một chức năng</td>
+</tr>
+<tr>
+<td>draw.io + script Python</td>
+<td>Sơ đồ sinh từ <code>tools/build_diagrams.py</code>; tên trên sơ đồ là tên bảng thật</td>
+</tr>
+<tr>
+<td>LibreOffice (Docker gotenberg)</td>
+<td>Xuất báo cáo Word sang PDF và điền số trang mục lục</td>
+</tr>
+</tbody>
+</table></div>
+</section></section><section class="tang t-tl" id="cau-hoi-xuyen-tang"><h2><span class="cham"></span>Câu hỏi xuyên tầng<span class="dem-tang">1</span></h2><section class="cn" id="cau-hoi-xuyen-tang--nhung-cau-hoi-dung-nhieu-cong-nghe-cung-luc"><h3><a class="neo" href="#cau-hoi-xuyen-tang--nhung-cau-hoi-dung-nhieu-cong-nghe-cung-luc">Những câu hỏi đụng nhiều công nghệ cùng lúc</a></h3><h4>Nếu bị hỏi</h4>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Hệ thống chịu được bao nhiêu người dùng?</p><p class="dap"><span class="nhan-hd">Đáp</span>Đã đo: bảng xếp hạng 1.000 hồ sơ dưới 2 giây có RLS; chấm một hồ sơ dưới 5 ms; worker trên máy chủ thử chấm
+37 CV trình diễn trong 16 giây (gồm đọc tệp và embedding). Phần tốn nhất là đọc CV, tăng bằng thêm worker. Chưa thử tải
+với hàng nghìn người truy cập cùng lúc; đó là việc cần làm trước khi triển khai thật.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Sao không có Redis?</p><p class="dap"><span class="nhan-hd">Đáp</span>Chưa cần: hàng đợi, thư và cache dữ liệu đều đã có chỗ. Chỗ đầu tiên sẽ cần Redis là giới hạn tần suất: bộ đếm
+hiện nằm trong bộ nhớ từng tiến trình API, chạy nhiều bản API thì mỗi bản đếm riêng. Lúc đó chuyển bộ đếm sang Redis, hoặc
+đặt giới hạn ở Caddy / WAF.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn chuyển sang microservices?</p><p class="dap"><span class="nhan-hd">Đáp</span>Hiện là một khối API chia module theo nghiệp vụ, cộng worker AI và tiến trình gửi thư đã tách riêng; đó là những
+chỗ thật sự cần tách (tải khác nhau, quyền khác nhau). Tách tiếp thì mất giao dịch chung, ví dụ không còn ghi đơn và xếp
+thư trong một giao dịch, phải thêm sự kiện và xử lý lỗi phân tán. Chỉ đáng khi nhiều nhóm phát triển độc lập hoặc từng phần
+cần co giãn riêng.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn đưa lên cloud (AWS, Azure)?</p><p class="dap"><span class="nhan-hd">Đáp</span>Container giữ nguyên. Ba việc: tệp CV sang kho đối tượng (lớp lưu tệp đã tách sẵn); database sang PostgreSQL có
+quản lý có pgvector (RDS, Azure Flexible Server đều có), kiểm quyền tạo role và RLS; chọn vùng đặt dữ liệu phù hợp luật dữ
+liệu cá nhân.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn thêm chatbot hỏi đáp cho ứng viên?</p><p class="dap"><span class="nhan-hd">Đáp</span>Làm thành dịch vụ riêng chạy LLM tại chỗ (Ollama + Qwen trên máy có GPU), chỉ đọc dữ liệu công khai (hai view của
+trang việc làm) qua một role riêng không có quyền bảng. Chatbot chỉ trả lời về tin và quy trình, không bao giờ nói kết quả
+hay điểm.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Muốn dùng LLM để chấm điểm thay LightGBM?</p><p class="dap"><span class="nhan-hd">Đáp</span>Đưa vào như một nguồn chấm thứ ba bên cạnh công thức và mô hình, chạy song song và phải qua cùng cổng thăng cấp
+(độ chính xác, thiên lệch, tốc độ). Khó qua ở hai điểm: tốc độ và tính ổn định giữa các lần chấm.</p></div>
+<div class="hd"><p class="hoi"><span class="nhan-hd">Hỏi</span>Công nghệ nào bạn thấy chọn chưa đúng, nếu làm lại sẽ đổi?</p><p class="dap"><span class="nhan-hd">Đáp</span>Gợi ý trả lời thật: (1) sinh kiểu TypeScript từ OpenAPI thay vì khai tay; (2) dựng CI từ đầu; (3) bộ trích xuất
+nên có mô hình nhận dạng chức danh / tên công ty sớm hơn. Còn PostgreSQL làm nhiều việc và AI chạy tại chỗ thì vẫn giữ.</p></div>
+</section></section>
+    <p class="khong-khop" id="khong-khop" hidden>Không có mục nào khớp. Thử từ khác, hoặc xoá ô tìm.</p>
+    <p class="cuoi">Sinh từ <code>docs/tech-stack.md</code> bằng <code>tools/build_tech_stack.py</code>. Phiên bản ghi theo
+    <code>requirements*.txt</code>, <code>package.json</code>, <code>compose.yaml</code> của dự án.</p>
+  </main>
+</div>
+
+<script>
+(() => {
+  const o = document.getElementById("tim"), ket = document.getElementById("ket"), rong = document.getElementById("khong-khop");
+  const bo = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+  const muc = [...document.querySelectorAll("section.cn")].map((el) => ({ el, t: bo(el.textContent) }));
+  const tang = [...document.querySelectorAll("section.tang")];
+  const docNhanh = document.getElementById("doc-nhanh");
+  const tong = muc.length;
+  o.addEventListener("input", () => {
+    const q = bo(o.value.trim());
+    let n = 0;
+    for (const m of muc) { const ok = !q || m.t.includes(q); m.el.hidden = !ok; if (ok) n++; }
+    for (const t of tang) t.hidden = !!q && !t.querySelector("section.cn:not([hidden])");
+    docNhanh.hidden = !!q;
+    rong.hidden = n > 0;
+    ket.textContent = q ? n + " / " + tong + " mục khớp" : tong + " mục";
+  });
+})();
+</script>

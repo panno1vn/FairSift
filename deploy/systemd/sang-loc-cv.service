@@ -1,0 +1,28 @@
+# Bật / tắt cả stack theo máy chủ (máy hay tắt). Cài: docs/huong-dan-trien-khai.md, mục "Máy chủ riêng hay tắt".
+#
+# Vì sao không chỉ dựa vào restart policy của Docker: lúc khởi động Docker bật các container cùng lúc, không theo
+# depends_on, và job trien_khai (restart "no") không chạy lại — không ai tạo phân mảnh nhật ký tháng mới.
+# Unit này dừng stack khi tắt máy (container ở trạng thái "stopped" nên Docker không tự bật lại), rồi khi bật máy
+# chạy compose up: db → trien_khai → api, worker, gui_thu, web theo đúng thứ tự.
+#
+# Đường dẫn và user theo máy devbox — máy khác thì sửa WorkingDirectory / User.
+[Unit]
+Description=He thong sang loc CV (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=pan
+Group=docker
+WorkingDirectory=/home/pan/projects/sang-loc-cv
+ExecStart=/usr/bin/docker compose up -d --wait --wait-timeout 600
+# Worker có stop_grace_period 2m: làm xong CV đang dở rồi mới dừng.
+ExecStop=/usr/bin/docker compose stop --timeout 120
+TimeoutStartSec=15min
+TimeoutStopSec=4min
+
+[Install]
+WantedBy=multi-user.target

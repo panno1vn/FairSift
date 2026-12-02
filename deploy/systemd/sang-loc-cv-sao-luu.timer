@@ -1,0 +1,11 @@
+# Hằng ngày lúc 12:30. Persistent=true: máy tắt đúng giờ đó thì chạy bù ngay sau khi bật (máy chủ này thường tắt).
+[Unit]
+Description=Sao luu hang ngay he thong sang loc CV
+
+[Timer]
+OnCalendar=*-*-* 12:30:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

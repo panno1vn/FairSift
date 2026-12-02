@@ -1,0 +1,16 @@
+# Sao lưu hằng ngày (deploy/sao_luu.sh) — do sang-loc-cv-sao-luu.timer gọi. Cài: docs/huong-dan-trien-khai.md mục 9.
+# Chạy tay: sudo systemctl start sang-loc-cv-sao-luu   ·   nhật ký: journalctl -u sang-loc-cv-sao-luu
+[Unit]
+Description=Sao luu he thong sang loc CV (database + tep CV, ma hoa)
+Requires=docker.service
+After=docker.service sang-loc-cv.service
+
+[Service]
+Type=oneshot
+User=pan
+Group=docker
+WorkingDirectory=/home/pan/projects/sang-loc-cv
+ExecStart=/home/pan/projects/sang-loc-cv/deploy/sao_luu.sh
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle

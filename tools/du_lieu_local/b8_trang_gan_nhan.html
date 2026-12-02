@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- Mẫu trang gán nhãn vòng 4. b8_vong4.py --goi thay /*DU_LIEU*/null bằng dữ liệu (CV đã che + tin)
+     và ghi ra data/cv_that_v4/trang_gan_nhan_v4.html. Trang chạy hoàn toàn tại máy người gán: không tải gì
+     từ mạng, nhãn lưu trong trình duyệt (localStorage), xuất CSV để gửi lại. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gán nhãn CV — vòng 4</title>
+<style>
+  :root { --nen: #f6f7f9; --the: #fff; --vien: #d9dde3; --chu: #1d2430; --mo: #5d6878; --nhan: #1f5fbf; --xong: #1e7d45; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--chu); background: var(--nen); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+           padding: 10px 16px; background: var(--the); border-bottom: 1px solid var(--vien); }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  header input { font: inherit; padding: 4px 8px; border: 1px solid var(--vien); border-radius: 6px; width: 180px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--vien); background: var(--the); border-radius: 6px; padding: 4px 10px; }
+  button:hover { border-color: var(--nhan); }
+  .tien-do { color: var(--mo); margin-left: auto; }
+  .bo-cuc { display: grid; grid-template-columns: 170px 1fr 1fr; gap: 12px; padding: 12px 16px; align-items: start; }
+  nav { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; background: var(--the);
+        border: 1px solid var(--vien); border-radius: 8px; }
+  nav button { display: flex; justify-content: space-between; width: 100%; border: 0; border-bottom: 1px solid var(--vien);
+               border-radius: 0; text-align: left; padding: 6px 10px; }
+  nav button.dang { background: #e8f0fc; font-weight: 600; }
+  nav button.du span:last-child { color: var(--xong); }
+  .the { background: var(--the); border: 1px solid var(--vien); border-radius: 8px; padding: 12px 14px; }
+  .cv { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; white-space: pre-wrap; font-size: 14px; }
+  .cv h2, .ds-tin h2 { font-size: 15px; margin: 0 0 8px; }
+  .tin { margin-bottom: 10px; }
+  .tin summary { cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .tin summary .tieu-de { font-weight: 600; }
+  .tin pre { white-space: pre-wrap; font: 13.5px/1.5 system-ui, sans-serif; color: var(--chu); margin: 8px 0; max-height: 50vh; overflow: auto; }
+  .bac { display: flex; gap: 6px; margin-top: 6px; }
+  .bac button { width: 38px; font-weight: 600; }
+  .bac button.chon { background: var(--nhan); color: #fff; border-color: var(--nhan); }
+  .da-cham { color: var(--xong); font-size: 13px; white-space: nowrap; }
+  dialog { max-width: 760px; border: 1px solid var(--vien); border-radius: 10px; }
+  dialog pre { white-space: pre-wrap; font: 14px/1.6 system-ui, sans-serif; }
+  .chu-y { color: #9a3b00; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gán nhãn CV — vòng 4</h1>
+  <label>Tên người gán <input id="ten" placeholder="ví dụ: Lan"></label>
+  <button id="nut-hd">Thang chấm</button>
+  <button id="nut-xuat">Xuất CSV</button>
+  <span class="tien-do" id="tien-do"></span>
+</header>
+<div class="bo-cuc">
+  <nav id="ds-cv"></nav>
+  <section class="the cv" id="cv"></section>
+  <section class="ds-tin" id="ds-tin"></section>
+</div>
+<dialog id="hd"><h2>Thang chấm 0–4</h2><pre id="thang"></pre><form method="dialog"><button>Đóng</button></form></dialog>
+<script>
+const D = /*DU_LIEU*/null;
+const $ = (id) => document.getElementById(id);
+let ten = localStorage.getItem("gan_v4_ten") || "";
+let nhan = {};
+let dang = 0;
+
+const khoa = () => "gan_v4:" + ten;
+function nap() { nhan = ten ? JSON.parse(localStorage.getItem(khoa()) || "{}") : {}; }
+function luu() { localStorage.setItem(khoa(), JSON.stringify(nhan)); }
+const soXong = (cv) => cv.tin.filter((t) => nhan[cv.ma + "|" + t] !== undefined).length;
+
+function veDanhSach() {
+  $("ds-cv").replaceChildren(...D.cv.map((cv, i) => {
+    const b = document.createElement("button");
+    const n = soXong(cv);
+    b.className = (i === dang ? "dang " : "") + (n === cv.tin.length ? "du" : "");
+    b.innerHTML = `<span>${cv.ma}</span><span>${n}/${cv.tin.length}</span>`;
+    b.onclick = () => { dang = i; ve(); window.scrollTo(0, 0); };
+    return b;
+  }));
+  const tong = Object.keys(nhan).length;
+  $("tien-do").textContent = `Đã chấm ${tong}/${D.so_cap} cặp`;
+}
+
+function ve() {
+  const cv = D.cv[dang];
+  const khung = $("cv");
+  khung.replaceChildren();
+  const h = document.createElement("h2");
+  h.textContent = `CV ${cv.ma} (${dang + 1}/${D.cv.length})`;
+  khung.append(h, document.createTextNode(cv.van_ban));
+  khung.scrollTop = 0;
+
+  const ds = $("ds-tin");
+  ds.replaceChildren();
+  if (!ten) {
+    const p = document.createElement("p");
+    p.className = "the chu-y";
+    p.textContent = "Nhập tên người gán ở trên trước khi chấm.";
+    ds.append(p);
+  }
+  const tieuDe = document.createElement("h2");
+  tieuDe.textContent = `Chấm CV này với ${cv.tin.length} tin`;
+  ds.append(tieuDe);
+  cv.tin.forEach((t, i) => {
+    const k = cv.ma + "|" + t;
+    const the = document.createElement("details");
+    the.className = "the tin";
+    the.open = nhan[k] === undefined && i === cv.tin.findIndex((x) => nhan[cv.ma + "|" + x] === undefined);
+    const tom = document.createElement("summary");
+    const dong1 = D.tin[t].split("\n")[0].replace(/^VỊ TRÍ:\s*/, "");
+    tom.innerHTML = `<span class="tieu-de"></span><span class="da-cham"></span>`;
+    tom.children[0].textContent = `${t} · ${dong1}`;
+    tom.children[1].textContent = nhan[k] === undefined ? "" : `đã chấm ${nhan[k]}`;
+    const pre = document.createElement("pre");
+    pre.textContent = D.tin[t];
+    const bac = document.createElement("div");
+    bac.className = "bac";
+    for (let b = 0; b <= 4; b++) {
+      const n = document.createElement("button");
+      n.textContent = b;
+      n.title = ["trái ngành", "cùng lĩnh vực, < 1/4", "1/4 – 1/2", "≥ 1/2", "≥ 3/4 + đủ kinh nghiệm"][b];
+      if (nhan[k] === b) n.className = "chon";
+      n.onclick = () => {
+        if (!ten) { $("ten").focus(); return; }
+        nhan[k] = b; luu(); ve();
+      };
+      bac.append(n);
+    }
+    the.append(tom, pre, bac);
+    ds.append(the);
+  });
+  veDanhSach();
+}
+
+function xuat() {
+  if (!ten) { $("ten").focus(); return; }
+  const thieu = D.so_cap - Object.keys(nhan).length;
+  if (thieu && !confirm(`Còn ${thieu} cặp chưa chấm. Vẫn xuất?`)) return;
+  const dong = [["nguoi", "ma_cv", "ma_tin", "bac"]];
+  for (const cv of D.cv) for (const t of cv.tin) {
+    const k = cv.ma + "|" + t;
+    if (nhan[k] !== undefined) dong.push([ten, cv.ma, t, nhan[k]]);
+  }
+  const csv = "﻿" + dong.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `nhan_v4_${ten.replace(/[^\p{L}\p{N}_-]+/gu, "_")}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$("thang").textContent = D.thang;
+$("ten").value = ten;
+$("ten").onchange = (e) => { ten = e.target.value.trim(); localStorage.setItem("gan_v4_ten", ten); nap(); ve(); };
+$("nut-hd").onclick = () => $("hd").showModal();
+$("nut-xuat").onclick = xuat;
+nap();
+ve();
+if (!ten) $("hd").showModal();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Worker AI = API + đọc tệp + mô hình chạy tại chỗ. torch bản CPU:
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements-worker.txt
+-r requirements.txt
+numpy==2.5.3
+lightgbm==4.7.0
+pypdfium2==5.14.0
+python-docx==1.2.0
+pillow==12.3.0
+sentence-transformers==6.1.0
+transformers==5.19.0
+torch==2.14.1+cpu
+alembic==1.20.0
